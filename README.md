@@ -2,7 +2,7 @@
 ## Grupo 15:
 ### Alejandro Dorta Luis
 ### Francisco Ortiz López
-### José Mederos Rivas
+### José Ángel Mederos Rivas
 
 # Descripción Breve
 Aplicación de consulta de estado de las playas del archipiélago canario.
