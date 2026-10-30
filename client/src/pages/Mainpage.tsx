@@ -6,22 +6,13 @@ const MOCK_BEACHES = [
     name: 'Las Teresitas',
     score: 82,
     scoreColor: 'bg-emerald-500',
-    wave: '0.9 m',
-    wind: '8 km/h',
-    temp: '25°',
-    uv: 'UV 1',
     description: 'Poco viento · Agua templada · Agua de calidad excelente',
-    badge: 'HOY'
   },
   {
     id: 2,
     name: 'Playa del Duque',
     score: 77,
     scoreColor: 'bg-emerald-500',
-    wave: '0.9 m',
-    wind: '5 km/h',
-    temp: '25°',
-    uv: 'UV 1',
     description: 'Poco viento · Agua templada · Agua de calidad excelente'
   },
   {
@@ -29,10 +20,6 @@ const MOCK_BEACHES = [
     name: 'Benijo',
     score: 72,
     scoreColor: 'bg-amber-500',
-    wave: '0.9 m',
-    wind: '9 km/h',
-    temp: '24°',
-    uv: 'UV 1',
     description: 'Poco viento · Agua templada'
   }
 ];
@@ -61,11 +48,6 @@ export default function Mainpage() {
                   
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      {beach.badge && (
-                        <span className="bg-orange-100 text-orange-600 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-                          {beach.badge}
-                        </span>
-                      )}
                       <h3 className="font-bold text-gray-900 text-lg">{beach.name}</h3>
                     </div>
                     
