@@ -1,8 +1,8 @@
-import Header from './components/Header';
+import Header from './pages/Mainpage';
 
 function App() {
   return (
-    <Header />
+    <Mainpage />
   )
 }
 
