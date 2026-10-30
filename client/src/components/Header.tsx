@@ -1,39 +1,40 @@
 export default function Header() {
   return (
-    <header className="bg-gradient-to-r from-cyan-500 to-teal-500 text-white px-8 py-10 rounded-b-3xl shadow-xl">
-      <div className="w-full max-w-7xl">
-        <p className="text-cyan-100 text-sm font-bold tracking-widest mb-2 uppercase drop-shadow-sm">
+    // Reducimos py-10 a py-6 para que tenga menos altura.
+    // Usamos w-full para que ocupe de lado a lado.
+    <header className="bg-gradient-to-r from-[#0d5059] to-[#0f6c70] text-white px-8 md:px-12 py-6 shadow-md w-full">
+      
+      {/* max-w-[1400px] permite que se expanda más a lo ancho que el max-w-7xl anterior */}
+      <div className="w-full max-w-[1400px]">
+        <p className="text-teal-300/80 text-2xl font-bold tracking-[0.2em] mb-1 uppercase">
           Jable
         </p>
-        <h1 className="text-4xl md:text-6xl font-extrabold mb-8 font-serif drop-shadow-md">
+        <h1 className="text-4xl md:text-5xl font-bold mb-5 font-serif tracking-tight">
           ¿A qué playa voy hoy?
         </h1>
 
         {/* Selector de Islas */}
-        <div className="flex flex-wrap gap-4 mb-8">
-          <button className="px-6 py-2.5 bg-white text-cyan-800 rounded-full font-bold shadow-lg transform hover:scale-105 transition-all duration-300">
+        <div className="flex flex-wrap gap-2 mb-4">
+          <button className="px-5 py-1.5 bg-white text-teal-900 rounded-full text-sm font-bold shadow-sm">
             Tenerife
           </button>
-          {['Gran Canaria', 'Lanzarote', 'Fuerteventura', 'La Palma', 'La Gomera', 'El Hierro'].map(isla => (
-            <button key={isla} className="px-6 py-2.5 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 transition-all duration-300 rounded-full text-sm font-medium hover:shadow-md">
+          {['Gran Canaria', 'Lanzarote', 'Fuerteventura', 'La Palma', 'La Gomera', 'El Hierro', 'La Graciosa'].map(isla => (
+            <button key={isla} className="px-4 py-1.5 bg-white/10 hover:bg-white/20 transition rounded-full text-sm font-medium text-teal-50">
               {isla}
             </button>
           ))}
         </div>
 
         {/* Filtros de Preferencias */}
-        <div className="flex flex-wrap gap-3">
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-cyan-900/30 hover:bg-cyan-900/50 border border-cyan-300/40 backdrop-blur-md rounded-full text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-            <span className="text-lg">👦</span> Calma para niños
+        <div className="flex flex-wrap gap-2">
+          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
+            <span className="text-sm">👦</span> Calma para niños
           </button>
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-cyan-900/30 hover:bg-cyan-900/50 border border-cyan-300/40 backdrop-blur-md rounded-full text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-            <span className="text-lg">🏄</span> Olas para surf
+          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
+            <span className="text-sm">🏄</span> Olas para surf
           </button>
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-cyan-900/30 hover:bg-cyan-900/50 border border-cyan-300/40 backdrop-blur-md rounded-full text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-            <span className="text-lg">🌿</span> Nudismo
-          </button>
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-cyan-900/30 hover:bg-cyan-900/50 border border-cyan-300/40 backdrop-blur-md rounded-full text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-            <span className="text-lg">♿</span> Accesible
+          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
+            <span className="text-sm">♿</span> Accesible
           </button>
         </div>
       </div>
