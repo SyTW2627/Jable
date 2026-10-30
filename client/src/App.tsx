@@ -1,4 +1,4 @@
-import Header from './pages/Mainpage';
+import Mainpage from './pages/Mainpage';
 
 function App() {
   return (
