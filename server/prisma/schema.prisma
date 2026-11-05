@@ -35,6 +35,14 @@ enum Surface {
   MIXED
 }
 
+// Clasificación europea de aguas de baño (Directiva 2006/7/CE), publicada por temporada en Náyade
+enum WaterQuality {
+  EXCELLENT
+  GOOD
+  SUFFICIENT
+  POOR
+}
+
 model Beach {
   id    Int    @id @default(autoincrement())
   osmId String @unique @map("osm_id")
@@ -48,20 +56,23 @@ model Beach {
   longitude       Float
   marineLatitude  Float? @map("marine_latitude")
   marineLongitude Float? @map("marine_longitude")
+  orientation     Int? // grados hacia donde mira la playa (0 = norte, 90 = este)
 
   // Características (null = no lo sabemos)
   surface      Surface?
-  hasLifeguard Boolean? @map("has_lifeguard")
-  isAccessible Boolean? @map("is_accessible")
-  calmWater    Boolean? @map("calm_water")
-  surfSpot     Boolean? @map("surf_spot")
+  hasLifeguard Boolean?      @map("has_lifeguard")
+  isAccessible Boolean?      @map("is_accessible")
+  calmWater    Boolean?      @map("calm_water")
+  surfSpot     Boolean?      @map("surf_spot")
   nudism       Boolean? // nudista o donde el nudismo es habitual
+  waterQuality WaterQuality? @map("water_quality") // última temporada publicada
 
   // Servicios
-  hasParking Boolean? @map("has_parking")
-  hasShowers Boolean? @map("has_showers")
-  allowsDogs Boolean? @map("allows_dogs")
-  blueFlag   Boolean? @map("blue_flag") // cambia cada temporada
+  hasParking  Boolean? @map("has_parking")
+  hasShowers  Boolean? @map("has_showers")
+  hasBeachBar Boolean? @map("has_beach_bar") // chiringuito o bar en la playa
+  allowsDogs  Boolean? @map("allows_dogs")
+  blueFlag    Boolean? @map("blue_flag") // cambia cada temporada
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -135,6 +146,9 @@ model Preferences {
   wantsSurf           Boolean  @default(false) @map("wants_surf")
   needsAccessible     Boolean  @default(false) @map("needs_accessible")
   needsLifeguard      Boolean  @default(false) @map("needs_lifeguard")
+  wantsNudism         Boolean  @default(false) @map("wants_nudism")
+  wantsBlueFlag       Boolean  @default(false) @map("wants_blue_flag")
+  wantsBeachBar       Boolean  @default(false) @map("wants_beach_bar")
 
   updatedAt DateTime @updatedAt @map("updated_at")
 
