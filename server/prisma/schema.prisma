@@ -55,6 +55,13 @@ model Beach {
   isAccessible Boolean? @map("is_accessible")
   calmWater    Boolean? @map("calm_water")
   surfSpot     Boolean? @map("surf_spot")
+  nudism       Boolean? // nudista o donde el nudismo es habitual
+
+  // Servicios
+  hasParking Boolean? @map("has_parking")
+  hasShowers Boolean? @map("has_showers")
+  allowsDogs Boolean? @map("allows_dogs")
+  blueFlag   Boolean? @map("blue_flag") // cambia cada temporada
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
