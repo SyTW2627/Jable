@@ -554,7 +554,6 @@
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
-      "municipality",
       "surface",
       "calmWater",
       "nudism",
@@ -922,7 +921,6 @@
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
-      "municipality",
       "surface",
       "hasLifeguard",
       "isAccessible",
