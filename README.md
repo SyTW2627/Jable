@@ -51,6 +51,7 @@ cd .. && docker compose up -d   # la base de datos tiene que estar arrancada
 cd server
 npx prisma migrate dev # crea las tablas aplicando las migraciones
 npx prisma generate    # genera el cliente de Prisma (src/generated no se sube)
+npx prisma db seed     # carga las playas de prisma/data/
 ```
 
 ### Arrancar el frontend
@@ -86,6 +87,8 @@ Todos los comandos se ejecutan desde `server/`.
   ```
 - Nunca edites una migración que ya está en `dev`. Si hay un error, se corrige con
   una migración nueva.
+- `npx prisma db seed`: carga o actualiza las playas desde `prisma/data/`. Se puede
+  ejecutar las veces que haga falta (hace upsert por `osmId`).
 - `npx prisma studio`: abre una web para ver y editar los datos de las tablas.
 - `npx prisma migrate reset`: borra la base de datos y la recrea desde cero (solo en local).
 
@@ -111,6 +114,27 @@ Definido en [`server/prisma/schema.prisma`](server/prisma/schema.prisma).
 Instálala en la carpeta que corresponda (`client/` o `server/`) y sube
 `package.json` y `package-lock.json`. Nunca se sube `node_modules`.
 Tras un `git pull`, los demás ejecutan `npm install` en esa carpeta.
+
+### Datos de playas
+Las playas están en [`server/prisma/data/beaches-tenerife.json`](server/prisma/data/beaches-tenerife.json):
+40 playas de Tenerife sacadas de OpenStreetMap (`osmId`, nombre y coordenadas)
+y completadas con ayuda de IA.
+
+Para verlas en la base de datos (después de `npx prisma db seed`):
+```bash
+cd server
+npx prisma studio   # abre http://localhost:5555 → tabla beaches
+```
+
+- Los campos que no se han podido confirmar están en `null` y aparecen en
+  `pendingReview`. Para revisar una playa: rellena el valor, quita el campo de
+  `pendingReview` y vuelve a ejecutar `npx prisma db seed`.
+- `null` significa "no lo sabemos"; no lo cambies a `false` sin comprobarlo.
+- `blueFlag` cambia cada temporada: comprobar en la lista oficial de ADEAC.
+
+## Atribución de datos
+- Playas: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licencia ODbL.
+- Meteorología: [Open-Meteo](https://open-meteo.com) (modelos de DWD).
 
 ## Flujo de trabajo
 
