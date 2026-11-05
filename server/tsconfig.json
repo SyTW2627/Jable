@@ -44,6 +44,5 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
   },
-  "include": ["src", "prisma.config.ts"]
-
+  "include": ["src", "prisma.config.ts", "prisma/seed.ts"]
 }

@@ -16,3 +16,184 @@ model spatial_ref_sys {
   srtext    String? @db.VarChar(2048)
   proj4text String? @db.VarChar(2048)
 }
+
+enum Island {
+  TENERIFE
+  GRAN_CANARIA
+  LANZAROTE
+  FUERTEVENTURA
+  LA_PALMA
+  LA_GOMERA
+  EL_HIERRO
+  LA_GRACIOSA
+}
+
+enum Surface {
+  SAND
+  PEBBLES
+  ROCK
+  MIXED
+}
+
+model Beach {
+  id    Int    @id @default(autoincrement())
+  osmId String @unique @map("osm_id")
+  name  String
+  slug  String @unique
+
+  // Ubicación
+  island          Island
+  municipality    String
+  latitude        Float
+  longitude       Float
+  marineLatitude  Float? @map("marine_latitude")
+  marineLongitude Float? @map("marine_longitude")
+
+  // Características (null = no lo sabemos)
+  surface      Surface?
+  hasLifeguard Boolean? @map("has_lifeguard")
+  isAccessible Boolean? @map("is_accessible")
+  calmWater    Boolean? @map("calm_water")
+  surfSpot     Boolean? @map("surf_spot")
+  nudism       Boolean? // nudista o donde el nudismo es habitual
+
+  // Servicios
+  hasParking Boolean? @map("has_parking")
+  hasShowers Boolean? @map("has_showers")
+  allowsDogs Boolean? @map("allows_dogs")
+  blueFlag   Boolean? @map("blue_flag") // cambia cada temporada
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  conditions Conditions[]
+  reports    Report[]
+  favorites  Favorite[]
+  ratings    Rating[]
+
+  @@index([island])
+  @@map("beaches")
+}
+
+// Previsión hora a hora de Open-Meteo. Una fila por playa y hora.
+model Conditions {
+  id      Int      @id @default(autoincrement())
+  beachId Int      @map("beach_id")
+  beach   Beach    @relation(fields: [beachId], references: [id], onDelete: Cascade)
+  time    DateTime // hora de la previsión (UTC)
+
+  waveHeight       Float? @map("wave_height") // m
+  wavePeriod       Float? @map("wave_period") // s
+  waveDirection    Int?   @map("wave_direction") // grados
+  windSpeed        Float? @map("wind_speed") // km/h
+  windGusts        Float? @map("wind_gusts") // km/h
+  windDirection    Int?   @map("wind_direction") // grados
+  waterTemperature Float? @map("water_temperature") // °C
+  airTemperature   Float? @map("air_temperature") // °C
+  uvIndex          Float? @map("uv_index")
+
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+
+  @@unique([beachId, time])
+  @@map("conditions")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  email        String @unique
+  passwordHash String @map("password_hash")
+  name         String
+  role         Role   @default(USER)
+
+  preferences Preferences?
+  reports     Report[]
+  favorites   Favorite[]
+  ratings     Rating[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// Preferencias del recomendador. Sin sesión, el front usa unas por defecto.
+model Preferences {
+  id     Int  @id @default(autoincrement())
+  userId Int  @unique @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  maxWaveHeight       Float?   @map("max_wave_height") // m
+  maxWindSpeed        Float?   @map("max_wind_speed") // km/h
+  minWaterTemperature Float?   @map("min_water_temperature") // °C
+  preferredSurface    Surface? @map("preferred_surface")
+  wantsCalmWater      Boolean  @default(false) @map("wants_calm_water")
+  wantsSurf           Boolean  @default(false) @map("wants_surf")
+  needsAccessible     Boolean  @default(false) @map("needs_accessible")
+  needsLifeguard      Boolean  @default(false) @map("needs_lifeguard")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("preferences")
+}
+
+enum ReportType {
+  JELLYFISH
+  RED_FLAG
+  YELLOW_FLAG
+  GREEN_FLAG
+  PARKING_FULL
+  CROWDED
+  DIRTY
+  OTHER
+}
+
+// Reporte colaborativo. Deja de mostrarse cuando pasa expiresAt.
+model Report {
+  id      Int        @id @default(autoincrement())
+  beachId Int        @map("beach_id")
+  beach   Beach      @relation(fields: [beachId], references: [id], onDelete: Cascade)
+  userId  Int        @map("user_id")
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type    ReportType
+  comment String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+
+  @@index([beachId, expiresAt])
+  @@map("reports")
+}
+
+model Favorite {
+  userId  Int   @map("user_id")
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  beachId Int   @map("beach_id")
+  beach   Beach @relation(fields: [beachId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, beachId])
+  @@map("favorites")
+}
+
+// Una valoración por usuario y playa (1–5)
+model Rating {
+  id      Int     @id @default(autoincrement())
+  userId  Int     @map("user_id")
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  beachId Int     @map("beach_id")
+  beach   Beach   @relation(fields: [beachId], references: [id], onDelete: Cascade)
+  score   Int
+  comment String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, beachId])
+  @@map("ratings")
+}

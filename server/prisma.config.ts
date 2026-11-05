@@ -17,9 +17,10 @@ export default defineConfig({
     path: "prisma/migrations",
     // La shadow database de `migrate dev` no trae PostGIS; se activa aquí
     initShadowDb: "CREATE EXTENSION IF NOT EXISTS postgis;",
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     url: env("DATABASE_URL"),
   },
-
+  
 });
