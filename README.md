@@ -38,14 +38,6 @@ inicialmente en Tenerife.
 - [Docker Engine](https://docs.docker.com/engine/install/ubuntu/) con el plugin de Compose.
   Para usarlo sin `sudo`: `sudo usermod -aG docker $USER` y volver a iniciar sesión.
 
-> **En WSL:** Docker Engine necesita systemd. Añade a `/etc/wsl.conf`:
-> ```ini
-> [boot]
-> systemd=true
-> ```
-> y ejecuta `wsl --shutdown` desde PowerShell. No actives a la vez la
-> integración de Docker Desktop con WSL.
-
 ### Instalación
 ```bash
 git clone git@github.com:SyTW2627/Jable.git
