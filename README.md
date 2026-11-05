@@ -131,6 +131,11 @@ npx prisma studio   # abre http://localhost:5555 → tabla beaches
   `pendingReview` y vuelve a ejecutar `npx prisma db seed`.
 - `null` significa "no lo sabemos"; no lo cambies a `false` sin comprobarlo.
 - `blueFlag` cambia cada temporada: comprobar en la lista oficial de ADEAC.
+- `waterQuality` es la clasificación europea de aguas de baño (`EXCELLENT`, `GOOD`,
+  `SUFFICIENT`, `POOR`) de la última temporada, según
+  [Náyade](https://nayade.sanidad.gob.es) (Ministerio de Sanidad).
+- `orientation`: grados hacia donde mira la playa (0 = norte, 90 = este). Sirve para
+  saber si el viento y el oleaje le entran de frente.
 
 ## Atribución de datos
 - Playas: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licencia ODbL.

@@ -7,17 +7,24 @@
     "municipality": "Santa Cruz de Tenerife",
     "latitude": 28.507964,
     "longitude": -16.1843439,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": true,
     "isAccessible": true,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": true,
+    "hasBeachBar": null,
     "allowsDogs": false,
     "blueFlag": false,
-    "pendingReview": []
+    "pendingReview": [
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
+    ]
   },
   {
     "osmId": "relation/2108892",
@@ -27,14 +34,17 @@
     "municipality": "Santa Cruz de Tenerife",
     "latitude": 28.5762479,
     "longitude": -16.186087,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": false,
     "calmWater": false,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": false,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -42,7 +52,10 @@
       "surfSpot",
       "nudism",
       "hasParking",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -53,14 +66,17 @@
     "municipality": "Santa Cruz de Tenerife",
     "latitude": 28.569699,
     "longitude": -16.2055348,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": true,
     "blueFlag": false,
     "pendingReview": [
@@ -71,7 +87,10 @@
       "surfSpot",
       "nudism",
       "hasParking",
-      "hasShowers"
+      "hasShowers",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -82,14 +101,17 @@
     "municipality": "Santa Cruz de Tenerife",
     "latitude": 28.5128593,
     "longitude": -16.176111,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": true,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -99,7 +121,10 @@
       "surfSpot",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -110,14 +135,17 @@
     "municipality": "El Rosario",
     "latitude": 28.4039794,
     "longitude": -16.3176348,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -129,7 +157,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -140,14 +171,17 @@
     "municipality": "San Cristóbal de La Laguna",
     "latitude": 28.5557702,
     "longitude": -16.3453985,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -159,7 +193,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -170,14 +207,17 @@
     "municipality": "Tacoronte",
     "latitude": 28.5004938,
     "longitude": -16.4251554,
+    "orientation": null,
     "surface": "PEBBLES",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": true,
     "pendingReview": [
@@ -188,7 +228,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -199,21 +242,27 @@
     "municipality": "Puerto de la Cruz",
     "latitude": 28.4183627,
     "longitude": -16.5407414,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": false,
     "surfSpot": true,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
       "hasLifeguard",
       "isAccessible",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -224,14 +273,17 @@
     "municipality": "Puerto de la Cruz",
     "latitude": 28.4126068,
     "longitude": -16.5598812,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": true,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -239,7 +291,10 @@
       "isAccessible",
       "calmWater",
       "surfSpot",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -250,14 +305,17 @@
     "municipality": "Puerto de la Cruz",
     "latitude": 28.4175349,
     "longitude": -16.5465562,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -267,7 +325,10 @@
       "surfSpot",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -278,14 +339,17 @@
     "municipality": "La Orotava",
     "latitude": 28.4186652,
     "longitude": -16.5187957,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": false,
     "calmWater": false,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -293,7 +357,10 @@
       "surfSpot",
       "nudism",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -304,14 +371,17 @@
     "municipality": "La Orotava",
     "latitude": 28.4208494,
     "longitude": -16.510127,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": false,
     "calmWater": false,
     "surfSpot": null,
     "nudism": true,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": false,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -319,7 +389,10 @@
       "hasLifeguard",
       "surfSpot",
       "hasParking",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -330,14 +403,17 @@
     "municipality": "Los Realejos",
     "latitude": 28.3942667,
     "longitude": -16.6031344,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": false,
     "surfSpot": true,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": true,
     "pendingReview": [
@@ -346,7 +422,10 @@
       "isAccessible",
       "nudism",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -357,14 +436,17 @@
     "municipality": "Icod de los Vinos",
     "latitude": 28.3779643,
     "longitude": -16.7238275,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": true,
     "pendingReview": [
@@ -375,7 +457,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -386,14 +471,17 @@
     "municipality": "Garachico",
     "latitude": 28.3708252,
     "longitude": -16.7680359,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": true,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -404,7 +492,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -415,14 +506,17 @@
     "municipality": "Los Silos",
     "latitude": 28.3737043,
     "longitude": -16.7913902,
+    "orientation": null,
     "surface": "PEBBLES",
     "hasLifeguard": true,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -432,7 +526,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -443,14 +540,17 @@
     "municipality": "Buenavista del Norte",
     "latitude": 28.287192,
     "longitude": -16.8619878,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": false,
     "isAccessible": false,
     "calmWater": null,
     "surfSpot": false,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": false,
     "hasShowers": false,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -458,7 +558,10 @@
       "surface",
       "calmWater",
       "nudism",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -469,14 +572,17 @@
     "municipality": "Santiago del Teide",
     "latitude": 28.2475897,
     "longitude": -16.8404117,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -488,7 +594,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -499,14 +608,17 @@
     "municipality": "Santiago del Teide",
     "latitude": 28.229705,
     "longitude": -16.8409842,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -518,7 +630,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -529,14 +644,17 @@
     "municipality": "Guía de Isora",
     "latitude": 28.1797862,
     "longitude": -16.8131588,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": true,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -547,7 +665,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -558,14 +679,17 @@
     "municipality": "Guía de Isora",
     "latitude": 28.1719011,
     "longitude": -16.8054723,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": true,
     "surfSpot": false,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -575,7 +699,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -586,14 +713,17 @@
     "municipality": "Guía de Isora",
     "latitude": 28.2138683,
     "longitude": -16.836476,
+    "orientation": null,
     "surface": "PEBBLES",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -605,7 +735,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -616,21 +749,27 @@
     "municipality": "Adeje",
     "latitude": 28.0914229,
     "longitude": -16.7443404,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": true,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": true,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": true,
     "pendingReview": [
       "isAccessible",
       "calmWater",
       "hasParking",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -641,20 +780,26 @@
     "municipality": "Adeje",
     "latitude": 28.0851797,
     "longitude": -16.7376765,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": true,
     "isAccessible": true,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": true,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
       "hasParking",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -665,14 +810,17 @@
     "municipality": "Adeje",
     "latitude": 28.0798997,
     "longitude": -16.7355019,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -680,7 +828,10 @@
       "isAccessible",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -691,14 +842,17 @@
     "municipality": "Adeje",
     "latitude": 28.0683644,
     "longitude": -16.7333412,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -708,7 +862,10 @@
       "surfSpot",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -719,14 +876,17 @@
     "municipality": "Adeje",
     "latitude": 28.1085746,
     "longitude": -16.7611887,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": false,
     "calmWater": null,
     "surfSpot": null,
     "nudism": true,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": false,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -734,7 +894,10 @@
       "calmWater",
       "surfSpot",
       "hasParking",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -745,14 +908,17 @@
     "municipality": "Arona",
     "latitude": 28.0621425,
     "longitude": -16.7341267,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": false,
     "surfSpot": true,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -762,7 +928,10 @@
       "isAccessible",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -773,17 +942,24 @@
     "municipality": "Arona",
     "latitude": 28.0510829,
     "longitude": -16.7246108,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": true,
     "isAccessible": true,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": true,
+    "hasBeachBar": null,
     "allowsDogs": false,
     "blueFlag": true,
-    "pendingReview": []
+    "pendingReview": [
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
+    ]
   },
   {
     "osmId": "relation/1466712",
@@ -793,18 +969,24 @@
     "municipality": "Arona",
     "latitude": 28.050152,
     "longitude": -16.7175567,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": true,
     "isAccessible": null,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": true,
+    "hasBeachBar": null,
     "allowsDogs": false,
     "blueFlag": false,
     "pendingReview": [
-      "isAccessible"
+      "isAccessible",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -815,14 +997,17 @@
     "municipality": "Arona",
     "latitude": 28.0526518,
     "longitude": -16.7316348,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -830,7 +1015,10 @@
       "isAccessible",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -841,14 +1029,17 @@
     "municipality": "Arona",
     "latitude": 28.0084462,
     "longitude": -16.6601376,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -859,7 +1050,10 @@
       "surfSpot",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -870,14 +1064,17 @@
     "municipality": "Arona",
     "latitude": 28.0226337,
     "longitude": -16.6102063,
+    "orientation": null,
     "surface": "PEBBLES",
     "hasLifeguard": false,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -887,7 +1084,10 @@
       "nudism",
       "hasParking",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -898,14 +1098,17 @@
     "municipality": "Granadilla de Abona",
     "latitude": 28.0438548,
     "longitude": -16.5389158,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": false,
     "pendingReview": [
@@ -914,7 +1117,10 @@
       "calmWater",
       "surfSpot",
       "hasShowers",
-      "allowsDogs"
+      "allowsDogs",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -925,14 +1131,17 @@
     "municipality": "Granadilla de Abona",
     "latitude": 28.0310725,
     "longitude": -16.5564177,
+    "orientation": null,
     "surface": "SAND",
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": true,
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -942,7 +1151,10 @@
       "surfSpot",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -953,14 +1165,17 @@
     "municipality": "Arico",
     "latitude": 28.1430818,
     "longitude": -16.4388699,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -973,7 +1188,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -984,14 +1202,17 @@
     "municipality": "Arico",
     "latitude": 28.164312,
     "longitude": -16.4314779,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -1004,7 +1225,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -1015,14 +1239,17 @@
     "municipality": "Güímar",
     "latitude": 28.3341741,
     "longitude": -16.3639509,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -1035,7 +1262,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -1046,14 +1276,17 @@
     "municipality": "Candelaria",
     "latitude": 28.3795644,
     "longitude": -16.3603683,
+    "orientation": null,
     "surface": null,
     "hasLifeguard": null,
     "isAccessible": null,
     "calmWater": null,
     "surfSpot": null,
     "nudism": false,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -1065,7 +1298,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   },
   {
@@ -1076,14 +1312,17 @@
     "municipality": "Candelaria",
     "latitude": 28.3709081,
     "longitude": -16.3618864,
+    "orientation": null,
     "surface": "PEBBLES",
     "hasLifeguard": true,
     "isAccessible": true,
     "calmWater": null,
     "surfSpot": null,
     "nudism": null,
+    "waterQuality": null,
     "hasParking": null,
     "hasShowers": null,
+    "hasBeachBar": null,
     "allowsDogs": null,
     "blueFlag": null,
     "pendingReview": [
@@ -1093,7 +1332,10 @@
       "hasParking",
       "hasShowers",
       "allowsDogs",
-      "blueFlag"
+      "blueFlag",
+      "orientation",
+      "waterQuality",
+      "hasBeachBar"
     ]
   }
 ]
