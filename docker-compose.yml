@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: jable-db
+    environment:
+      POSTGRES_USER: jable
+      POSTGRES_PASSWORD: jable
+      POSTGRES_DB: jable
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
