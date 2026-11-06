@@ -7,24 +7,20 @@
     "municipality": "Santa Cruz de Tenerife",
     "latitude": 28.507964,
     "longitude": -16.1843439,
-    "orientation": null,
+    "orientation": 130,
     "surface": "SAND",
     "hasLifeguard": true,
     "isAccessible": true,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
-    "waterQuality": null,
+    "waterQuality": "EXCELLENT",
     "hasParking": true,
     "hasShowers": true,
-    "hasBeachBar": null,
+    "hasBeachBar": true,
     "allowsDogs": false,
     "blueFlag": false,
-    "pendingReview": [
-      "orientation",
-      "waterQuality",
-      "hasBeachBar"
-    ]
+    "pendingReview": []
   },
   {
     "osmId": "relation/2108892",
