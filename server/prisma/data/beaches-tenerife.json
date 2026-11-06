@@ -198,7 +198,7 @@
     "calmWater": false,
     "surfSpot": true,
     "nudism": false,
-    "waterQuality": "UNKNOWN",
+    "waterQuality": null,
     "hasParking": true,
     "hasShowers": true,
     "hasBeachBar": true,
@@ -267,7 +267,7 @@
     "calmWater": false,
     "surfSpot": false,
     "nudism": true,
-    "waterQuality": "UNKNOWN",
+    "waterQuality": null,
     "hasParking": false,
     "hasShowers": false,
     "hasBeachBar": false,
@@ -618,16 +618,7 @@
     "hasBeachBar": false,
     "allowsDogs": false,
     "blueFlag": false,
-    "pendingReview": [
-      "hasLifeguard",
-      "calmWater",
-      "surfSpot",
-      "hasParking",
-      "allowsDogs",
-      "orientation",
-      "waterQuality",
-      "hasBeachBar"
-    ]
+    "pendingReview": []
   },
   {
     "osmId": "way/28536479",
@@ -874,7 +865,7 @@
     "calmWater": false,
     "surfSpot": true,
     "nudism": false,
-    "waterQuality": "UNKNOWN",
+    "waterQuality": null,
     "hasParking": false,
     "hasShowers": true,
     "hasBeachBar": true,
