@@ -117,64 +117,17 @@ Tras un `git pull`, los demás ejecutan `npm install` en esa carpeta.
 
 ### Datos de playas
 Las playas están en [`server/prisma/data/beaches-tenerife.json`](server/prisma/data/beaches-tenerife.json):
-40 playas de Tenerife sacadas de OpenStreetMap (`osmId`, nombre y coordenadas)
-y completadas con ayuda de IA.
+40 playas de Tenerife sacadas de OpenStreetMap (`osmId`, nombre y coordenadas),
+con las características revisadas a mano. Se cargan con `npx prisma db seed` y se
+pueden ver con `npx prisma studio` (tabla `beaches`).
 
-Para verlas en la base de datos (después de `npx prisma db seed`):
-```bash
-cd server
-npx prisma studio   # abre http://localhost:5555 → tabla beaches
-```
-
-- Los campos que no se han podido confirmar están en `null` y aparecen en
-  `pendingReview`. Para revisar una playa: rellena el valor, quita el campo de
-  `pendingReview` y vuelve a ejecutar `npx prisma db seed`.
 - `null` significa "no lo sabemos"; no lo cambies a `false` sin comprobarlo.
-- `blueFlag` cambia cada temporada: comprobar en la lista oficial de ADEAC.
-- `waterQuality` es la clasificación europea de aguas de baño (`EXCELLENT`, `GOOD`,
-  `SUFFICIENT`, `POOR`) de la última temporada, según
-  [Náyade](https://nayade.sanidad.gob.es) (Ministerio de Sanidad).
-- `orientation`: grados hacia donde mira la playa (0 = norte, 90 = este). Sirve para
-  saber si el viento y el oleaje le entran de frente.
-
-### Revisión de los datos de playas (pendiente)
-Casi todas las playas tienen campos en `pendingReview`. Nos repartimos las 40 playas
-por zonas, en el mismo orden que aparecen en el JSON, para no tocar las mismas líneas:
-
-| Zona | Playas (del JSON) | Quién |
-| --- | --- | --- |
-| Noreste y norte | De Las Teresitas a El Socorro (13) | Alejandro |
-| Noroeste y oeste | De San Marcos a Diego Hernández (14) | Jose |
-| Sur y este | De Playa de las Américas a Punta Larga (13) | Francisco |
-
-Cómo hacerlo:
-1. `git checkout dev && git pull && git checkout -b chore/review-beaches-<zona>`.
-2. Revisa solo las playas de tu zona. Por cada campo que confirmes, pon el valor y quítalo
-   de `pendingReview`. Si no lo encuentras, déjalo en `null` y en `pendingReview`.
-3. `npx prisma db seed` para comprobar que carga y PR contra `dev`.
-
-Qué mirar en cada campo y dónde:
-
-| Campo | Qué es | Dónde comprobarlo |
-| --- | --- | --- |
-| `surface` | `SAND`, `PEBBLES`, `ROCK` o `MIXED` | Fotos de la playa, etiqueta `surface` en OSM |
-| `hasLifeguard` | Socorrista en temporada | [Guía de playas del MITECO](https://www.miteco.gob.es/es/costas/servicios/guia-playas.html), web del ayuntamiento |
-| `isAccessible` | Acceso adaptado a silla de ruedas | Guía de playas del MITECO, etiqueta `wheelchair` en OSM |
-| `calmWater` | Agua tranquila casi siempre (bahía, escollera) | Mapa (si está abrigada), guía del MITECO |
-| `surfSpot` | Se surfea olas habitualmente | Guías de surf de Tenerife |
-| `nudism` | Nudista o con nudismo habitual | Guía del MITECO, etiqueta `nudism` en OSM |
-| `hasParking`, `hasShowers`, `hasBeachBar` | Aparcamiento, duchas, chiringuito o bar en la arena | Guía del MITECO, Google Maps, OSM |
-| `allowsDogs` | Se permiten perros | Ordenanza del ayuntamiento o lista de playas caninas |
-| `blueFlag` | Bandera azul esta temporada | [Lista de ADEAC](https://www.banderaazul.org) |
-| `waterQuality` | Clasificación de la última temporada | [Náyade](https://nayade.sanidad.gob.es) |
-| `orientation` | Grados hacia el mar, perpendicular a la orilla, redondeado a 10 | Mapa (0 = norte, 90 = este, 180 = sur, 270 = oeste) |
-
-Criterios ya decididos:
-- `wheelchair=limited` en OSM no basta: `isAccessible` se queda en `null` salvo que otra
-  fuente lo confirme.
-- `surfSpot` es solo surf de olas (surf, bodyboard). Kite y windsurf no cuentan.
-- Si una fuente contradice a otra, manda la oficial (MITECO, ayuntamiento, ADEAC, Náyade).
-- Ante la duda, `null`. Un dato falso es peor que no tenerlo.
+- `pendingReview` lista los campos sin confirmar (ahora vacío en todas).
+- `waterQuality`: clasificación europea de aguas de baño (`EXCELLENT`, `GOOD`,
+  `SUFFICIENT`, `POOR`) de la última temporada, según [Náyade](https://nayade.sanidad.gob.es).
+- `orientation`: grados hacia donde mira la playa (0 = norte, 90 = este).
+- `blueFlag` cambia cada temporada: actualizar con la lista de [ADEAC](https://www.banderaazul.org).
+- `surfSpot` es solo surf de olas (kite y windsurf no cuentan).
 
 ## Atribución de datos
 - Playas: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licencia ODbL.
