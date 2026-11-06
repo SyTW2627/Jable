@@ -949,25 +949,20 @@
     "municipality": "Arona",
     "latitude": 28.050152,
     "longitude": -16.7175567,
-    "orientation": null,
+    "orientation": 200,
     "surface": "SAND",
     "hasLifeguard": true,
-    "isAccessible": null,
+    "isAccessible": true,
     "calmWater": true,
     "surfSpot": false,
     "nudism": false,
-    "waterQuality": null,
+    "waterQuality": "GOOD",
     "hasParking": true,
     "hasShowers": true,
-    "hasBeachBar": null,
+    "hasBeachBar": true,
     "allowsDogs": false,
     "blueFlag": false,
-    "pendingReview": [
-      "isAccessible",
-      "orientation",
-      "waterQuality",
-      "hasBeachBar"
-    ]
+    "pendingReview": []
   },
   {
     "osmId": "way/25514520",
