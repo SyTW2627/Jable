@@ -1,1 +1,49 @@
 @import "tailwindcss";
+
+/* Configuración global de Jable */
+
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #174F50;
+  background: #F5F0E5;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+}
+
+/* Evitar desbordamientos del mapa */
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  z-index: 1;
+}
+
+/* Marcadores de Leaflet */
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+}
+
+button {
+  cursor: pointer;
+}
