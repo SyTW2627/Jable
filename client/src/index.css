@@ -74,3 +74,32 @@ body {
 button {
   cursor: pointer;
 }
+
+/* Marcadores del mapa (divIcon de Leaflet) */
+
+/* Punto de cada playa */
+.marcador {
+  box-sizing: border-box; /* el borde no suma al iconSize, así queda centrado */
+  background: var(--color-primary);
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.marcador--activo {
+  box-shadow: 0 0 0 6px rgb(0 87 101 / 0.25);
+}
+
+/* Grupo de playas cercanas. Con .leaflet-marker-icon delante para ganar al
+   display: block de leaflet.css, que se carga después y no dejaba centrar el número */
+.leaflet-marker-icon.grupo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 5px rgb(0 87 101 / 0.25);
+}
