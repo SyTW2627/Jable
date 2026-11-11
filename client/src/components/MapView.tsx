@@ -1,8 +1,6 @@
 import {
   MapContainer,
   TileLayer,
-  Marker,
-  Popup
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
@@ -27,15 +25,11 @@ const MapView = () => {
       }}
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
+        subdomains="abcd"
+        maxZoom={20}
       />
-
-      <Marker position={[28.4636, -16.2518]}>
-        <Popup>
-          Santa Cruz de Tenerife
-        </Popup>
-      </Marker>
     </MapContainer>
   );
 };
