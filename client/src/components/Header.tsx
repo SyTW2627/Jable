@@ -1,6 +1,6 @@
 export default function Header() {
   return (
-    <header className="bg-gradient-to-r from-[#0d5059] to-[#0f6c70] text-white px-8 md:px-12 py-6 shadow-md w-full">
+    <header className="bg-jable-gradient text-white px-8 md:px-12 py-6 shadow-md w-full">
 
       <div className="w-full max-w-[1400px]">
         <p className="text-teal-300/80 text-2xl font-bold tracking-[0.2em] mb-1 uppercase">

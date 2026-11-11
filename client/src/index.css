@@ -1,11 +1,38 @@
 @import "tailwindcss";
 
+/* Paleta de Jable: cada --color-x genera bg-x, text-x, border-x… */
+@theme {
+  --color-primary: #005765;
+  --color-primary-light: #007279;
+  --color-primary-dark: #004254;
+
+  --color-background: #FBF4E6;
+  --color-surface: #FFFDF7;
+  --color-ocean: #AAD3DF;
+  --color-sand: #F0E7D6;
+
+  --color-foreground: #173B43;
+  --color-muted: #82969A;
+
+  --color-success: #00A77B;
+  --color-warning: #F5B323;
+  --color-danger: #F07C4F;
+
+  --shadow-jable-card: 0 4px 12px rgba(0, 66, 84, 0.08);
+  --radius-jable: 16px;
+}
+
+/* Degradado de la cabecera (@theme no admite degradados) */
+@utility bg-jable-gradient {
+  background-image: linear-gradient(110deg, #004254 0%, #005765 55%, #007279 100%);
+}
+
 /* Configuración global de Jable */
 
 :root {
   font-family: Inter, system-ui, sans-serif;
-  color: #174F50;
-  background: #F5F0E5;
+  color: var(--color-foreground);
+  background: var(--color-background);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
