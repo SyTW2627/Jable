@@ -103,3 +103,16 @@ button {
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 5px rgb(0 87 101 / 0.25);
 }
+
+/* Marcador o grupo de la playa bajo el ratón en el listado.
+   Sin scale ni transform: Leaflet coloca los marcadores con transform y
+   cualquier escalado multiplica también ese desplazamiento (el marcador se mueve) */
+.leaflet-marker-icon.marcador,
+.leaflet-marker-icon.grupo {
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.leaflet-marker-icon.resaltado {
+  background: var(--color-danger);
+  box-shadow: 0 0 0 6px rgb(240 124 79 / 0.4), 0 0 0 12px rgb(240 124 79 / 0.15);
+}

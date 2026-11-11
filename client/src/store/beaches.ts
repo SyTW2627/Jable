@@ -4,15 +4,18 @@ import type { Beach } from "../types";
 interface BeachesState {
   beaches: Beach[];
   selected: Beach | null;
+  hovered: string | null; // slug de la playa bajo el ratón en el listado
   loading: boolean;
   error: string | null;
   fetchBeaches: () => Promise<void>;
   select: (slug: string) => void;
+  hover: (slug: string | null) => void;
 }
 
 export const useBeaches = create<BeachesState>((set, get) => ({
   beaches: [],
   selected: null,
+  hovered: null,
   loading: false,
   error: null,
 
@@ -31,4 +34,6 @@ export const useBeaches = create<BeachesState>((set, get) => ({
   select: (slug) => {
     set({ selected: get().beaches.find((b) => b.slug === slug) ?? null });
   },
+
+  hover: (slug) => set({ hovered: slug }),
 }));

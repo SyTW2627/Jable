@@ -23,7 +23,7 @@ function Mainpage() {
         </section>
 
         {/* Mapa y detalles */}
-        <section className="flex flex-col gap-4 min-w-0">
+        <section className="flex flex-col gap-4 min-w-0 lg:sticky lg:top-5 lg:self-start">
           <div className="h-[450px] lg:h-[550px]">
             <MapView />
           </div>

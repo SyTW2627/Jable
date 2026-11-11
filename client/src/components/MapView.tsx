@@ -7,6 +7,7 @@ import {
   Tooltip,
 } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { useBeaches } from "../store/beaches";
 
@@ -30,6 +31,26 @@ const MapView = () => {
   const beaches = useBeaches((s) => s.beaches);
   const selected = useBeaches((s) => s.selected);
   const select = useBeaches((s) => s.select);
+  const hovered = useBeaches((s) => s.hovered);
+
+  const clusterRef = useRef<L.MarkerClusterGroup>(null);
+  const markerRefs = useRef(new Map<string, L.Marker>());
+
+  // Al pasar el ratón por una playa del listado, resalta su marcador
+  // o, si está agrupada, el grupo que la contiene
+  useEffect(() => {
+    const marker = hovered ? markerRefs.current.get(hovered) : undefined;
+    const visible = marker && clusterRef.current?.getVisibleParent(marker);
+    if (!visible) return;
+
+    visible.getElement()?.classList.add("resaltado");
+    visible.setZIndexOffset(1000); // por encima de los marcadores vecinos
+
+    return () => {
+      visible.getElement()?.classList.remove("resaltado");
+      visible.setZIndexOffset(0);
+    };
+  }, [hovered]);
 
   // Vista general de Tenerife
   const position: [number, number] = [
@@ -57,6 +78,7 @@ const MapView = () => {
       />
 
       <MarkerClusterGroup
+        ref={clusterRef}
         iconCreateFunction={clusterIcon}
         showCoverageOnHover={false}
         maxClusterRadius={40}
@@ -64,6 +86,10 @@ const MapView = () => {
         {beaches.map((beach) => (
           <Marker
             key={beach.slug}
+            ref={(marker) => {
+              if (marker) markerRefs.current.set(beach.slug, marker);
+              else markerRefs.current.delete(beach.slug);
+            }}
             position={[beach.latitude, beach.longitude]}
             icon={beach.slug === selected?.slug ? activeBeachIcon : beachIcon}
             eventHandlers={{ click: () => select(beach.slug) }}
