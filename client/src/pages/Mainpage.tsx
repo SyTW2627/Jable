@@ -5,7 +5,7 @@ import BeachDetails from "../components/BeachDetails";
 
 function Mainpage() {
   return (
-    <div className="min-h-screen bg-[#F5F0E5]">
+    <div className="min-h-screen bg-background">
       <Header />
 
       <main className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5 p-5">
