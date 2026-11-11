@@ -2,8 +2,15 @@ import Header from "../components/Header";
 import MapView from "../components/MapView";
 import BeachRanking from "../components/BeachRanking";
 import BeachDetails from "../components/BeachDetails";
+import { useEffect } from "react";
+import { useBeaches } from "../store/beaches";
 
 function Mainpage() {
+  const fetchBeaches = useBeaches((s) => s.fetchBeaches);
+
+  useEffect(() => {
+    fetchBeaches();
+  }, [fetchBeaches]);
   return (
     <div className="min-h-screen bg-background">
       <Header />
