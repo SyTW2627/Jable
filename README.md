@@ -67,6 +67,8 @@ cd server
 npm run dev            # http://localhost:3000/health
 ```
 
+Variables de entorno, tipos de usuario y rutas de la API: [`server/README.md`](server/README.md).
+
 Comandos útiles:
 - `docker compose ps` / `docker compose logs -f db`: estado y logs de la base de datos.
 - `docker compose down`: para la base de datos (los datos se conservan en el volumen).
