@@ -3,6 +3,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { beachesRouter } from "./routes/beaches.js";
 import { authRouter } from "./routes/auth.js";
+import { preferencesRouter } from "./routes/preferences.js";
+
 
 export const app = express();
 
@@ -18,3 +20,5 @@ app.get("/health", (_req, res) => {
 app.use("/beaches", beachesRouter);
 
 app.use("/auth", authRouter);
+
+app.use("/preferences", preferencesRouter);
