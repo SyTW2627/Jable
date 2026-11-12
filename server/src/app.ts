@@ -1,7 +1,8 @@
 import express from "express";
 import cors from "cors";
-import { beachesRouter } from "./routes/beaches.js";
 import cookieParser from "cookie-parser";
+import { beachesRouter } from "./routes/beaches.js";
+import { authRouter } from "./routes/auth.js";
 
 export const app = express();
 
@@ -16,3 +17,4 @@ app.get("/health", (_req, res) => {
 
 app.use("/beaches", beachesRouter);
 
+app.use("/auth", authRouter);
