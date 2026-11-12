@@ -1,7 +1,8 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "../db.js";
-import { createSession, clearSession } from "../session.js";
+import { requireAuth } from "../middleware/auth.js";
+import { createSession, clearSession, type Session } from "../session.js";
 
 export const authRouter = Router();
 
@@ -65,4 +66,21 @@ authRouter.post("/login", async (req, res) => {
 authRouter.post("/logout", (_req, res) => {
   clearSession(res);
   res.status(204).end();
+});
+
+authRouter.get("/me", requireAuth, async (_req, res) => {
+  const { userId } = res.locals.session as Session;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true, name: true, role: true },
+  });
+
+  // El token es válido pero el usuario se ha borrado
+  if (!user) {
+    clearSession(res);
+    res.status(401).json({ error: "Tienes que iniciar sesión" });
+    return;
+  }
+
+  res.json(user);
 });
