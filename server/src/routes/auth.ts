@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "../db.js";
+import { createSession, clearSession } from "../session.js";
 
 export const authRouter = Router();
 
@@ -42,4 +43,26 @@ authRouter.post("/register", async (req, res) => {
   });
 
   res.status(201).json(user);
+});
+
+authRouter.post("/login", async (req, res) => {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    res.status(400).json({ error: "Faltan el email o la contraseña" });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    res.status(401).json({ error: "Email o contraseña incorrectos" });
+    return;
+  }
+
+  createSession(res, { userId: user.id, role: user.role });
+  res.json({ id: user.id, email: user.email, name: user.name, role: user.role });
+});
+
+authRouter.post("/logout", (_req, res) => {
+  clearSession(res);
+  res.status(204).end();
 });
