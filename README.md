@@ -45,6 +45,7 @@ cd Jable
 nvm install        # instala y usa la versión de .nvmrc
 npm install
 cd client && npm install
+cp .env.example .env   # pon la clave de CARTO en VITE_CARTO_KEY
 cd ../server && npm install
 cp .env.example .env   # ajusta los valores si hace falta
 cd .. && docker compose up -d   # la base de datos tiene que estar arrancada
@@ -133,6 +134,7 @@ pueden ver con `npx prisma studio` (tabla `beaches`).
 
 ## Atribución de datos
 - Playas: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licencia ODbL.
+- Mapa base: [CARTO](https://carto.com/attributions) (Voyager), con datos de © OpenStreetMap contributors.
 - Meteorología: [Open-Meteo](https://open-meteo.com) (modelos de DWD).
 
 ## Flujo de trabajo
