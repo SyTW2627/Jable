@@ -11,30 +11,6 @@ export default function Header() {
           ¿A qué playa voy hoy?
         </h1>
 
-        {/* Selector de Islas */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          <button className="px-5 py-1.5 bg-white text-teal-900 rounded-full text-sm font-bold shadow-sm">
-            Tenerife
-          </button>
-
-          {[
-            'Gran Canaria',
-            'Lanzarote',
-            'Fuerteventura',
-            'La Palma',
-            'La Gomera',
-            'El Hierro',
-            'La Graciosa'
-          ].map(isla => (
-            <button
-              key={isla}
-              className="px-4 py-1.5 bg-white/10 hover:bg-white/20 transition rounded-full text-sm font-medium text-teal-50"
-            >
-              {isla}
-            </button>
-          ))}
-        </div>
-
         {/* Filtros de Preferencias */}
         <div className="flex flex-wrap gap-2">
           <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
