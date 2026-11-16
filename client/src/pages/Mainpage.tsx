@@ -4,8 +4,15 @@ import BeachRanking from "../components/BeachRanking";
 import BeachDetails from "../components/BeachDetails";
 import { useEffect } from "react";
 import { useBeaches } from "../store/beaches";
+import type { AuthUser } from "../auth";
 
-function Mainpage() {
+interface MainpageProps {
+  user: AuthUser | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
+}
+
+function Mainpage({ user, onSignIn, onSignOut }: MainpageProps) {
   const fetchBeaches = useBeaches((s) => s.fetchBeaches);
 
   useEffect(() => {
@@ -13,7 +20,7 @@ function Mainpage() {
   }, [fetchBeaches]);
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <Header user={user} onSignIn={onSignIn} onSignOut={onSignOut} />
 
       <main className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5 p-5">
 
