@@ -22,19 +22,19 @@ async function request(path: string, options: RequestInit = {}) {
 
 export async function getCurrentUser() {
   const response = await request("/me");
-  return (await response.json() as { user: AuthUser | null }).user;
+  return await response.json() as AuthUser;
 }
 
 export async function signIn(email: string, password: string) {
-  const response = await request("/signin", { method: "POST", body: JSON.stringify({ email, password }) });
-  return (await response.json() as { user: AuthUser }).user;
+  const response = await request("/login", { method: "POST", body: JSON.stringify({ email, password }) });
+  return await response.json() as AuthUser;
 }
 
 export async function signUp(name: string, email: string, password: string) {
-  const response = await request("/signup", { method: "POST", body: JSON.stringify({ name, email, password }) });
-  return (await response.json() as { user: AuthUser }).user;
+  await request("/register", { method: "POST", body: JSON.stringify({ name, email, password }) });
+  return signIn(email, password);
 }
 
 export async function signOut() {
-  await request("/signout", { method: "POST" });
+  await request("/logout", { method: "POST" });
 }
