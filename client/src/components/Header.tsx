@@ -9,7 +9,7 @@ interface HeaderProps {
 
 export default function Header({ user, onSignIn, onSignUp, onSignOut }: HeaderProps) {
   return (
-    <header className="bg-gradient-to-r from-teal-800 to-teal-700 text-white px-8 md:px-12 py-6 shadow-md w-full">
+    <header className="bg-jable-gradient text-white px-8 md:px-12 py-6 shadow-md w-full">
       <div className="w-full max-w-[1400px]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4">
