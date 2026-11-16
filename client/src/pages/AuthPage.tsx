@@ -2,12 +2,13 @@ import { useState, type FormEvent } from "react";
 import { signIn, signUp, type AuthUser } from "../auth";
 
 interface AuthPageProps {
+  initialMode: "signin" | "signup";
   onAuthenticated: (user: AuthUser) => void;
-  onGuest: () => void;
+  onClose: () => void;
 }
 
-export default function AuthPage({ onAuthenticated, onGuest }: AuthPageProps) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+export default function AuthPage({ initialMode, onAuthenticated, onClose }: AuthPageProps) {
+  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,23 +43,29 @@ export default function AuthPage({ onAuthenticated, onGuest }: AuthPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-surface text-foreground lg:grid lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-foreground/65 p-3 sm:p-6">
+      <main aria-labelledby="auth-title" aria-modal="true" className="relative grid max-h-[calc(100vh-1.5rem)] w-full max-w-5xl overflow-y-auto rounded-xl bg-surface text-foreground shadow-2xl sm:max-h-[calc(100vh-3rem)] lg:grid-cols-[1.05fr_0.95fr]" role="dialog">
       <section
-        className="relative flex min-h-[220px] flex-col justify-between overflow-hidden bg-cover bg-center px-7 py-7 text-white sm:px-10 lg:min-h-screen lg:px-14 lg:py-12"
+        className="relative flex min-h-[160px] flex-col justify-between overflow-hidden bg-cover bg-center px-6 py-5 text-white sm:min-h-[190px] sm:px-10 lg:min-h-[640px] lg:px-12 lg:py-10"
         style={{ backgroundImage: "linear-gradient(180deg, rgb(0 42 51 / 0.1), rgb(0 42 51 / 0.78)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85')" }}
       >
-        <a href="/" className="w-fit text-xl font-bold tracking-[0.18em] text-white no-underline">JABLE</a>
+        <div className="flex items-center justify-between">
+          <span className="w-fit text-xl font-bold tracking-[0.18em] text-white">JABLE</span>
+          <button aria-label="Cerrar" className="grid size-9 place-items-center rounded-full bg-black/25 text-2xl leading-none text-white transition hover:bg-black/45" onClick={onClose} type="button">
+            ×
+          </button>
+        </div>
         <div className="relative max-w-xl py-6 lg:pb-10">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75">Tu próxima escapada empieza aquí</p>
-          <h1 className="font-serif text-3xl leading-tight sm:text-4xl lg:text-5xl">El mar siempre tiene un sitio para ti.</h1>
-          <p className="mt-4 max-w-md text-sm leading-6 text-white/85">Encuentra tu playa ideal y guarda tus favoritas para volver cuando quieras.</p>
+          <h2 className="font-serif text-2xl leading-tight sm:text-3xl lg:text-4xl">El mar siempre tiene un sitio para ti.</h2>
+          <p className="mt-3 max-w-md text-sm leading-6 text-white/85">Encuentra tu playa ideal y guarda tus favoritas para volver cuando quieras.</p>
         </div>
       </section>
 
-      <section className="flex min-h-[calc(100vh-220px)] items-center justify-center px-6 py-10 sm:px-10 lg:min-h-screen lg:px-14">
+      <section className="flex items-center justify-center px-6 py-8 sm:px-10 lg:px-12 lg:py-10">
         <div className="w-full max-w-md">
           <p className="mb-2 text-sm font-semibold text-primary">Bienvenido a Jable</p>
-          <h2 className="font-serif text-3xl text-foreground">{mode === "signin" ? "Qué bueno verte" : "Crea tu cuenta"}</h2>
+          <h3 className="font-serif text-3xl text-foreground" id="auth-title">{mode === "signin" ? "Qué bueno verte" : "Crea tu cuenta"}</h3>
           <p className="mt-2 text-sm leading-6 text-muted">
             {mode === "signin" ? "Accede para guardar tus playas favoritas." : "Un perfil para tener tus playas siempre a mano."}
           </p>
@@ -132,11 +139,9 @@ export default function AuthPage({ onAuthenticated, onGuest }: AuthPageProps) {
               {mode === "signin" ? "Regístrate" : "Inicia sesión"}
             </button>
           </p>
-          <button className="mt-5 w-full py-2 text-sm font-medium text-muted underline-offset-4 hover:text-primary hover:underline" onClick={onGuest} type="button">
-            Continuar como invitado
-          </button>
         </div>
       </section>
-    </main>
+      </main>
+    </div>
   );
 }

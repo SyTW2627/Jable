@@ -9,10 +9,11 @@ import type { AuthUser } from "../auth";
 interface MainpageProps {
   user: AuthUser | null;
   onSignIn: () => void;
+  onSignUp: () => void;
   onSignOut: () => void;
 }
 
-function Mainpage({ user, onSignIn, onSignOut }: MainpageProps) {
+function Mainpage({ user, onSignIn, onSignUp, onSignOut }: MainpageProps) {
   const fetchBeaches = useBeaches((s) => s.fetchBeaches);
 
   useEffect(() => {
@@ -20,7 +21,7 @@ function Mainpage({ user, onSignIn, onSignOut }: MainpageProps) {
   }, [fetchBeaches]);
   return (
     <div className="min-h-screen bg-background">
-      <Header user={user} onSignIn={onSignIn} onSignOut={onSignOut} />
+      <Header user={user} onSignIn={onSignIn} onSignUp={onSignUp} onSignOut={onSignOut} />
 
       <main className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5 p-5">
 

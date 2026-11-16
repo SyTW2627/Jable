@@ -15,7 +15,10 @@ async function request(path: string, options: RequestInit = {}) {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(body?.error ?? "No se pudo completar la solicitud");
+    const fallback = response.status === 404
+      ? "La API no reconoce esta ruta. Reinicia el servidor y vuelve a intentarlo."
+      : `No se pudo completar la solicitud (HTTP ${response.status})`;
+    throw new Error(body?.error ?? fallback);
   }
   return response;
 }

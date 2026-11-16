@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { Beach } from "../types";
 
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+
 interface BeachesState {
   beaches: Beach[];
   selected: Beach | null;
@@ -22,7 +24,7 @@ export const useBeaches = create<BeachesState>((set, get) => ({
   fetchBeaches: async () => {
     set({ loading: true, error: null });
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/beaches`);
+      const res = await fetch(`${API_URL}/beaches`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const beaches: Beach[] = await res.json();
       set({ beaches, loading: false });
