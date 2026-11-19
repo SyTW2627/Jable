@@ -1,0 +1,169 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import AuthPage from "./pages/AuthPage";
+import BeachDetails from "./components/BeachDetails";
+import BeachRanking from "./components/BeachRanking";
+import Header from "./components/Header";
+import Mainpage from "./pages/Mainpage";
+import * as auth from "./auth";
+import { useBeaches } from "./store/beaches";
+import type { Beach } from "./types";
+
+vi.mock("./components/MapView", () => ({
+  default: () => <div data-testid="map-view" />,
+}));
+
+const user = { id: 7, name: "Ana", email: "ana@example.com", role: "user" };
+const beach: Beach = {
+  id: 1,
+  name: "Playa de ejemplo",
+  slug: "playa-ejemplo",
+  municipality: "Adeje",
+  latitude: 28.1,
+  longitude: -16.7,
+  orientation: null,
+  surface: "SAND",
+  hasLifeguard: true,
+  isAccessible: null,
+  calmWater: true,
+  surfSpot: false,
+  nudism: false,
+  waterQuality: "GOOD",
+  hasParking: null,
+  hasShowers: true,
+  hasBeachBar: false,
+  allowsDogs: null,
+  blueFlag: true,
+};
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  useBeaches.setState({
+    beaches: [],
+    selected: null,
+    hovered: null,
+    loading: false,
+    error: null,
+  });
+});
+
+describe("client components", () => {
+  it("shows sign-in and sign-up controls only for a guest", () => {
+    const onSignIn = vi.fn();
+    const onSignUp = vi.fn();
+    const onSignOut = vi.fn();
+    const { rerender } = render(
+      <Header user={null} onSignIn={onSignIn} onSignUp={onSignUp} onSignOut={onSignOut} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    expect(onSignIn).toHaveBeenCalledOnce();
+    expect(onSignUp).toHaveBeenCalledOnce();
+
+    rerender(<Header user={user} onSignIn={onSignIn} onSignUp={onSignUp} onSignOut={onSignOut} />);
+    expect(screen.getByText("Hola, Ana")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Crear cuenta" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    expect(onSignOut).toHaveBeenCalledOnce();
+  });
+
+  it("renders empty and selected beach details, including missing values", () => {
+    const { rerender } = render(<BeachDetails />);
+    expect(screen.getByText("Selecciona una playa en el listado o en el mapa para ver sus detalles.")).toBeTruthy();
+
+    useBeaches.setState({ selected: beach });
+    rerender(<BeachDetails />);
+    expect(screen.getByRole("heading", { name: beach.name })).toBeTruthy();
+    expect(screen.getByText("Arena")).toBeTruthy();
+    expect(screen.getByText("Buena")).toBeTruthy();
+    expect(screen.getAllByText("Sin datos")).toHaveLength(3);
+    expect(screen.getAllByText("Sí").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("No").length).toBeGreaterThan(0);
+  });
+
+  it("selects a ranked beach and tracks pointer hover", () => {
+    useBeaches.setState({ beaches: [beach] });
+    render(<BeachRanking />);
+    const beachCard = screen.getByRole("article");
+
+    fireEvent.mouseEnter(beachCard);
+    expect(useBeaches.getState().hovered).toBe(beach.slug);
+    fireEvent.click(beachCard);
+    expect(useBeaches.getState().selected).toEqual(beach);
+    fireEvent.mouseLeave(beachCard);
+    expect(useBeaches.getState().hovered).toBeNull();
+  });
+
+  it("renders loading and error feedback in the ranking", () => {
+    useBeaches.setState({ loading: true, error: "No se pudieron cargar las playas" });
+    render(<BeachRanking />);
+
+    expect(screen.getByText("Cargando playas…")).toBeTruthy();
+    expect(screen.getByText("No se pudieron cargar las playas")).toBeTruthy();
+  });
+
+  it("validates signup confirmation before making a request", async () => {
+    const onAuthenticated = vi.fn();
+    const onClose = vi.fn();
+    render(<AuthPage initialMode="signup" onAuthenticated={onAuthenticated} onClose={onClose} />);
+
+    fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Ana" } });
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "ana@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^Contraseña/), { target: { value: "secret123" } });
+    fireEvent.change(screen.getByLabelText("Repite la contraseña"), { target: { value: "different1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Las contraseñas no coinciden");
+    expect(onAuthenticated).not.toHaveBeenCalled();
+  });
+
+  it("submits sign-in and reports a request error", async () => {
+    const onAuthenticated = vi.fn();
+    const signInSpy = vi.spyOn(auth, "signIn").mockRejectedValue(new Error("Acceso denegado"));
+    render(<AuthPage initialMode="signin" onAuthenticated={onAuthenticated} onClose={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "ana@example.com" } });
+    fireEvent.change(screen.getByLabelText("Contraseña", { exact: true }), { target: { value: "secret123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Acceso denegado");
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    expect(signInSpy).toHaveBeenCalled();
+  });
+
+  it("submits signup and closes the dialog", async () => {
+    const signUpSpy = vi.spyOn(auth, "signUp").mockResolvedValue(user);
+    const onAuthenticated = vi.fn();
+    const onClose = vi.fn();
+    render(<AuthPage initialMode="signup" onAuthenticated={onAuthenticated} onClose={onClose} />);
+
+    fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Ana" } });
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText(/^Contraseña/), { target: { value: "secret123" } });
+    fireEvent.change(screen.getByLabelText("Repite la contraseña"), { target: { value: "secret123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(user));
+    expect(signUpSpy).toHaveBeenCalledWith("Ana", user.email, "secret123");
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("loads the main page and exposes its authentication actions", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("[]", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const onSignIn = vi.fn();
+    const onSignUp = vi.fn();
+
+    render(<Mainpage user={null} onSignIn={onSignIn} onSignUp={onSignUp} onSignOut={vi.fn()} />);
+
+    expect(screen.getByTestId("map-view")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    expect(onSignIn).toHaveBeenCalledOnce();
+    expect(onSignUp).toHaveBeenCalledOnce();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/beaches"));
+  });
+});
