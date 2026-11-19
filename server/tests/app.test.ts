@@ -1,0 +1,315 @@
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+
+const mocks = vi.hoisted(() => ({
+  prisma: {
+    user: {
+      findUnique: vi.fn(),
+      create: vi.fn(),
+    },
+    beach: {
+      findMany: vi.fn(),
+      findUnique: vi.fn(),
+    },
+    preferences: {
+      upsert: vi.fn(),
+    },
+  },
+}));
+
+vi.mock("../src/db.js", () => ({ prisma: mocks.prisma }));
+
+import { app } from "../src/app.js";
+
+const password = "test-password";
+const publicUser = { id: 1, email: "ana@example.com", name: "Ana", role: "USER" };
+let userRecord: typeof publicUser & { passwordHash: string };
+let server: ReturnType<typeof app.listen>;
+let baseUrl: string;
+
+async function request(path: string, init?: RequestInit) {
+  const response = await fetch(`${baseUrl}${path}`, init);
+  const body = response.status === 204 ? null : await response.json();
+  return { response, body };
+}
+
+function authCookie(role = "USER") {
+  const token = jwt.sign({ userId: 1, role }, process.env.JWT_SECRET!);
+  return `token=${token}`;
+}
+
+beforeAll(async () => {
+  userRecord = { ...publicUser, passwordHash: await bcrypt.hash(password, 4) };
+  server = app.listen(0);
+  await once(server, "listening");
+  const address = server.address() as AddressInfo;
+  baseUrl = `http://127.0.0.1:${address.port}`;
+});
+
+afterAll(async () => {
+  await new Promise<void>((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+  });
+});
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.prisma.user.findUnique.mockResolvedValue(null);
+  mocks.prisma.user.create.mockResolvedValue(publicUser);
+  mocks.prisma.beach.findMany.mockResolvedValue([]);
+  mocks.prisma.beach.findUnique.mockResolvedValue(null);
+  mocks.prisma.preferences.upsert.mockResolvedValue({ wantsSurf: false });
+});
+
+describe("health and beach routes", () => {
+  it("reports a healthy server", async () => {
+    const { response, body } = await request("/health");
+    expect(response.status).toBe(200);
+    expect(body).toEqual({ status: "ok" });
+  });
+
+  it("returns beaches ordered by name", async () => {
+    const beaches = [{ slug: "playa-a" }, { slug: "playa-b" }];
+    mocks.prisma.beach.findMany.mockResolvedValue(beaches);
+
+    const { response, body } = await request("/beaches");
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual(beaches);
+    expect(mocks.prisma.beach.findMany).toHaveBeenCalledWith({ orderBy: { name: "asc" } });
+  });
+
+  it("returns a beach by slug or a 404 when it does not exist", async () => {
+    const beach = { slug: "playa-a", name: "Playa A" };
+    mocks.prisma.beach.findUnique
+      .mockResolvedValueOnce(beach)
+      .mockResolvedValueOnce(null);
+
+    const found = await request("/beaches/playa-a");
+    const missing = await request("/beaches/not-found");
+
+    expect(found.response.status).toBe(200);
+    expect(found.body).toEqual(beach);
+    expect(missing.response.status).toBe(404);
+    expect(missing.body).toEqual({ error: "Playa no encontrada" });
+    expect(mocks.prisma.beach.findUnique).toHaveBeenNthCalledWith(
+      1,
+      { where: { slug: "playa-a" } },
+    );
+  });
+});
+
+describe("authentication routes", () => {
+  it.each([
+    [{ email: "invalid", name: "Ana", password }, "Email no válido"],
+    [{ email: "ana@example.com", name: "  ", password }, "El nombre es obligatorio"],
+    [{ email: "ana@example.com", name: "Ana", password: "short" }, "La contraseña debe tener al menos 8 caracteres"],
+  ])("rejects invalid registration data", async (body, error) => {
+    const { response, body: result } = await request("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    expect(response.status).toBe(400);
+    expect(result).toEqual({ error });
+    expect(mocks.prisma.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("normalizes registration values and creates default preferences", async () => {
+    mocks.prisma.user.create.mockResolvedValue(publicUser);
+
+    const { response, body } = await request("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "Ana@Example.com", name: " Ana ", password }),
+    });
+
+    expect(response.status).toBe(201);
+    expect(body).toEqual(publicUser);
+    expect(mocks.prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { email: "ana@example.com" },
+    });
+    const createCall = mocks.prisma.user.create.mock.calls[0]?.[0];
+    if (!createCall) throw new Error("Expected Prisma user.create to be called");
+    expect(createCall.data).toMatchObject({
+      email: "ana@example.com",
+      name: "Ana",
+      preferences: { create: {} },
+    });
+    expect(await bcrypt.compare(password, createCall.data.passwordHash)).toBe(true);
+  });
+
+  it("rejects duplicate registration", async () => {
+    mocks.prisma.user.findUnique.mockResolvedValue(userRecord);
+
+    const { response, body } = await request("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: publicUser.email, name: "Ana", password }),
+    });
+
+    expect(response.status).toBe(409);
+    expect(body).toEqual({ error: "Ya existe una cuenta con ese email" });
+    expect(mocks.prisma.user.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects incomplete or incorrect login credentials", async () => {
+    const missing = await request("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: publicUser.email }),
+    });
+    expect(missing.response.status).toBe(400);
+
+    mocks.prisma.user.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce(userRecord);
+    const unknownUser = await request("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: publicUser.email, password }),
+    });
+    const wrongPassword = await request("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: publicUser.email, password: "wrong-password" }),
+    });
+
+    expect(unknownUser.response.status).toBe(401);
+    expect(wrongPassword.response.status).toBe(401);
+    expect(wrongPassword.body).toEqual({ error: "Email o contraseña incorrectos" });
+  });
+
+  it("logs in, sets a session cookie, and returns only public user fields", async () => {
+    mocks.prisma.user.findUnique.mockResolvedValue(userRecord);
+
+    const { response, body } = await request("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: " ANA@EXAMPLE.COM ", password }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual(publicUser);
+    const cookie = response.headers.get("set-cookie");
+    expect(cookie).toContain("token=");
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("SameSite=Lax");
+    expect(mocks.prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { email: "ana@example.com" },
+    });
+  });
+
+  it("clears the session cookie on logout", async () => {
+    const { response } = await request("/auth/logout", { method: "POST" });
+    expect(response.status).toBe(204);
+    expect(response.headers.get("set-cookie")).toContain("token=");
+    expect(response.headers.get("set-cookie")).toContain("Expires=");
+  });
+
+  it("requires a valid session and returns the current user", async () => {
+    const unauthorized = await request("/auth/me");
+    const invalidSession = await request("/auth/me", {
+      headers: { Cookie: "token=invalid-token" },
+    });
+    expect(unauthorized.response.status).toBe(401);
+    expect(unauthorized.body).toEqual({ error: "Tienes que iniciar sesión" });
+    expect(invalidSession.response.status).toBe(401);
+    expect(invalidSession.body).toEqual({ error: "Tienes que iniciar sesión" });
+
+    mocks.prisma.user.findUnique.mockResolvedValue(publicUser);
+    const current = await request("/auth/me", { headers: { Cookie: authCookie() } });
+    expect(current.response.status).toBe(200);
+    expect(current.body).toEqual(publicUser);
+    expect(mocks.prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: 1 },
+      select: { id: true, email: true, name: true, role: true },
+    });
+  });
+
+  it("clears a valid session when its user no longer exists", async () => {
+    const { response, body } = await request("/auth/me", { headers: { Cookie: authCookie() } });
+    expect(response.status).toBe(401);
+    expect(body).toEqual({ error: "Tienes que iniciar sesión" });
+    expect(response.headers.get("set-cookie")).toContain("Expires=");
+  });
+});
+
+describe("preference routes", () => {
+  it("requires a session", async () => {
+    const { response, body } = await request("/preferences");
+    expect(response.status).toBe(401);
+    expect(body).toEqual({ error: "Tienes que iniciar sesión" });
+    expect(mocks.prisma.preferences.upsert).not.toHaveBeenCalled();
+  });
+
+  it("gets or creates preferences for the authenticated user", async () => {
+    const preferences = { wantsSurf: true, preferredSurface: "SAND" };
+    mocks.prisma.preferences.upsert.mockResolvedValue(preferences);
+
+    const { response, body } = await request("/preferences", {
+      headers: { Cookie: authCookie() },
+    });
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual(preferences);
+    expect(mocks.prisma.preferences.upsert).toHaveBeenCalledWith({
+      where: { userId: 1 },
+      update: {},
+      create: { userId: 1 },
+      omit: { id: true, userId: true },
+    });
+  });
+
+  it("updates valid numeric, boolean, nullable, and surface preferences", async () => {
+    const patch = {
+      maxWaveHeight: 1.5,
+      maxWindSpeed: null,
+      minWaterTemperature: 20,
+      preferredSurface: "MIXED",
+      wantsCalmWater: true,
+      wantsSurf: false,
+      needsAccessible: true,
+      needsLifeguard: false,
+      wantsNudism: true,
+      wantsBlueFlag: false,
+      wantsBeachBar: true,
+    };
+    mocks.prisma.preferences.upsert.mockResolvedValue(patch);
+
+    const { response, body } = await request("/preferences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: authCookie() },
+      body: JSON.stringify(patch),
+    });
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual(patch);
+    expect(mocks.prisma.preferences.upsert).toHaveBeenCalledWith({
+      where: { userId: 1 },
+      update: patch,
+      create: { userId: 1, ...patch },
+      omit: { id: true, userId: true },
+    });
+  });
+
+  it.each([
+    [{ maxWaveHeight: -1 }, "maxWaveHeight"],
+    [{ maxWindSpeed: "20" }, "maxWindSpeed"],
+    [{ wantsSurf: 1 }, "wantsSurf"],
+    [{ preferredSurface: "WOOD" }, "preferredSurface"],
+    [{ unexpected: true }, "unexpected"],
+  ])("rejects invalid preference values without writing", async (patch, field) => {
+    const { response, body } = await request("/preferences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: authCookie() },
+      body: JSON.stringify(patch),
+    });
+
+    expect(response.status).toBe(400);
+    expect(body).toEqual({ error: `Valor no válido para ${field}` });
+    expect(mocks.prisma.preferences.upsert).not.toHaveBeenCalled();
+  });
+});
