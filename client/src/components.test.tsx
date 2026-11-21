@@ -40,6 +40,11 @@ const beach: Beach = {
   hasBeachBar: false,
   allowsDogs: null,
   blueFlag: true,
+  photoUrl: null,
+  photoAuthor: null,
+  photoLicense: null,
+  photoLicenseUrl: null,
+  photoSource: null,
   current: null,
 };
 

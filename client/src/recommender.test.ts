@@ -30,6 +30,11 @@ function makeBeach(overrides: Partial<Beach> = {}): Beach {
     hasBeachBar: true,
     allowsDogs: false,
     blueFlag: true,
+    photoUrl: null,
+    photoAuthor: null,
+    photoLicense: null,
+    photoLicenseUrl: null,
+    photoSource: null,
     current: null,
     ...overrides,
   };

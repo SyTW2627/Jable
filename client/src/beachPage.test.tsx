@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import BeachPhoto from "./components/BeachPhoto";
 import WaveChart from "./components/WaveChart";
 import BeachPage from "./pages/BeachPage";
 import { useBeaches } from "./store/beaches";
@@ -11,7 +12,8 @@ const beach: Beach = {
   id: 1, name: "Playa de ejemplo", slug: "playa-ejemplo", municipality: "Adeje", latitude: 28.1, longitude: -16.7,
   orientation: null, surface: "PEBBLES", hasLifeguard: true, isAccessible: null, calmWater: true, surfSpot: false,
   nudism: false, waterQuality: "GOOD", hasParking: null, hasShowers: true, hasBeachBar: false, allowsDogs: null,
-  blueFlag: true, current: null,
+  blueFlag: true, photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null,
+  current: null,
 };
 
 // 21 y 22 de noviembre: calma (0,3 m) de 11 a 14 y 2 m el resto
@@ -93,6 +95,30 @@ describe("BeachPage", () => {
 
     expect(screen.getByText("No encontramos esa playa.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Volver a tus recomendaciones" }).getAttribute("href")).toBe("/");
+  });
+});
+
+describe("BeachPhoto", () => {
+  const withPhoto: Beach = {
+    ...beach,
+    photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Playa.jpg?width=1280",
+    photoAuthor: "Zala",
+    photoLicense: "CC BY-SA 4.0",
+    photoLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    photoSource: "https://commons.wikimedia.org/wiki/File:Playa.jpg",
+  };
+
+  it("shows the photo with the credit the license asks for", () => {
+    render(<BeachPhoto beach={withPhoto} />);
+
+    expect(screen.getByRole("img", { name: "Playa Playa de ejemplo" }).getAttribute("src")).toBe(withPhoto.photoUrl);
+    expect(screen.getByRole("link", { name: "Zala" }).getAttribute("href")).toBe(withPhoto.photoSource);
+    expect(screen.getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe(withPhoto.photoLicenseUrl);
+  });
+
+  it("draws nothing when the beach has no photo", () => {
+    const { container } = render(<BeachPhoto beach={beach} />);
+    expect(container.innerHTML).toBe("");
   });
 });
 

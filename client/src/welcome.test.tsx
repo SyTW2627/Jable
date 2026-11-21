@@ -12,6 +12,7 @@ function makeBeach(slug: string, current: Partial<Conditions> | null): Beach {
     id: 1, name: slug, slug, municipality: "Adeje", latitude: 28.08, longitude: -16.73, orientation: null,
     surface: "SAND", hasLifeguard: true, isAccessible: true, calmWater: true, surfSpot: false, nudism: false,
     waterQuality: "GOOD", hasParking: true, hasShowers: true, hasBeachBar: true, allowsDogs: false, blueFlag: true,
+    photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null,
     current: current && ({ time: "", fetchedAt: "", waveHeight: null, wavePeriod: null, waveDirection: null,
       windSpeed: null, windGusts: null, windDirection: null, waterTemperature: null, airTemperature: null,
       uvIndex: null, cloudCover: null, ...current } as Conditions),

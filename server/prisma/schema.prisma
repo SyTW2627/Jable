@@ -74,6 +74,13 @@ model Beach {
   allowsDogs  Boolean? @map("allows_dogs")
   blueFlag    Boolean? @map("blue_flag") // cambia cada temporada
 
+  // Foto con licencia libre (null = sin foto). La licencia obliga a mostrar autor, licencia y enlace
+  photoUrl        String? @map("photo_url")         // Commons: Special:FilePath con ?width=1280; o /photos/… en el cliente
+  photoAuthor     String? @map("photo_author")
+  photoLicense    String? @map("photo_license")     // "CC BY-SA 4.0"
+  photoLicenseUrl String? @map("photo_license_url")
+  photoSource     String? @map("photo_source")      // página de origen (archivo en Commons o artículo en Tenerife.How)
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

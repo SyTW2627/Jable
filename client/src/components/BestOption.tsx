@@ -2,6 +2,7 @@ import { Check, ChevronRight, Navigation, Sun, Thermometer, TriangleAlert, Waves
 import { formatValue } from "../format";
 import { scoreLabel } from "../labels";
 import { Link } from "react-router";
+import BeachPhoto from "./BeachPhoto";
 import type { RankedBeach, Recommendation } from "../recommender";
 import { useBeaches } from "../store/beaches";
 import type { Conditions } from "../types";
@@ -75,11 +76,14 @@ export default function BestOption({ ranked }: { ranked: RankedBeach }) {
       </div>
 
       <article
-        className="cursor-pointer space-y-5 rounded-jable bg-surface p-6 shadow-jable-card"
+        className="cursor-pointer space-y-5 overflow-hidden rounded-jable bg-surface p-6 shadow-jable-card"
         onClick={() => select(beach.slug)}
         onMouseEnter={() => hover(beach.slug)}
         onMouseLeave={() => hover(null)}
       >
+        {/* Foto a sangre: los márgenes negativos anulan el padding de la tarjeta */}
+        <BeachPhoto beach={beach} className="-mx-6 -mt-6 aspect-[16/7]" />
+
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h3 className="font-serif text-3xl text-foreground md:text-4xl">{beach.name}</h3>

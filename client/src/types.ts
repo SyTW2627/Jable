@@ -55,5 +55,11 @@ export interface Beach {
   hasBeachBar: boolean | null;
   allowsDogs: boolean | null;
   blueFlag: boolean | null;
+  // Foto de Wikimedia Commons (todo null si la playa no tiene). Hay que mostrar autor, licencia y enlaces
+  photoUrl: string | null;
+  photoAuthor: string | null;
+  photoLicense: string | null;
+  photoLicenseUrl: string | null;
+  photoSource: string | null; // página del archivo en Commons
   current: Conditions | null; // condiciones de esta hora (null si aún no hay datos)
 }
