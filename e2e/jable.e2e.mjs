@@ -46,6 +46,11 @@ const beach = {
   allowsDogs: false,
   blueFlag: true,
   // Condiciones de esta hora, como las devuelve GET /beaches
+  photoUrl: null,
+  photoAuthor: null,
+  photoLicense: null,
+  photoLicenseUrl: null,
+  photoSource: null,
   current: {
     time: "2026-11-21T13:00:00.000Z",
     waveHeight: 0.4,

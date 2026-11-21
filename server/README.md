@@ -91,6 +91,12 @@ Códigos de error comunes: `400` datos no válidos, `401` sin sesión o credenci
 
 En las características de una playa, `null` significa "no lo sabemos".
 
+Cada playa puede tener una foto con licencia libre: `photoUrl`, `photoAuthor`, `photoLicense`,
+`photoLicenseUrl` y `photoSource` (todos `null` si no tiene). La licencia (CC BY, CC BY-SA, CC0)
+obliga a mostrar el autor, la licencia y un enlace a la página de origen junto a la foto.
+Las fotos vienen de Wikimedia Commons (enlace `Special:FilePath`) y, la de Playa de las Américas,
+de Tenerife.How (CC BY 4.0), copiada en `client/public/photos/`.
+
 Cada hora de condiciones tiene esta forma (cualquier valor puede ser `null` si la fuente no lo dio):
 
 | Campo | Unidad |

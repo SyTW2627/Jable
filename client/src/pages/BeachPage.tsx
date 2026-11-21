@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, Cloud, Navigation, Sun, Thermometer, Waves, Wind, type LucideIcon } from "lucide-react";
 import { Link, useParams } from "react-router";
 import type { AuthUser } from "../auth";
+import BeachPhoto from "../components/BeachPhoto";
 import { RecommendationPills } from "../components/BestOption";
 import Header from "../components/Header";
 import WaveChart from "../components/WaveChart";
@@ -114,33 +115,36 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
           Volver a tus recomendaciones
         </Link>
 
-        {/* Cabecera de la ficha: nombre, puntuación y por qué */}
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <h1 className="font-serif text-5xl text-foreground md:text-6xl">{beach.name}</h1>
-              <p className="mt-2 text-muted">{beach.municipality}, Tenerife</p>
+        {/* Cabecera de la ficha: foto (si hay) a la izquierda; nombre, puntuación y por qué a la derecha */}
+        <section className={`grid items-center gap-8 ${beach.photoUrl ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
+          <BeachPhoto beach={beach} className="aspect-[16/10] rounded-jable shadow-jable-card" />
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <h1 className="font-serif text-5xl text-foreground md:text-6xl">{beach.name}</h1>
+                <p className="mt-2 text-muted">{beach.municipality}, Tenerife</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-6xl text-primary" title="Puntuación de 0 a 100">{recommendation.score}</span>
+                <p className="leading-tight">
+                  <span className="block text-lg font-bold text-primary">{scoreLabel(recommendation.score)} para ti</span>
+                  <span className="text-sm text-muted">
+                    {planNames.length ? `Según tus planes: ${planNames.join(", ")}` : "Sin planes elegidos"}
+                  </span>
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="font-mono text-6xl text-primary" title="Puntuación de 0 a 100">{recommendation.score}</span>
-              <p className="leading-tight">
-                <span className="block text-lg font-bold text-primary">{scoreLabel(recommendation.score)} para ti</span>
-                <span className="text-sm text-muted">
-                  {planNames.length ? `Según tus planes: ${planNames.join(", ")}` : "Sin planes elegidos"}
-                </span>
-              </p>
-            </div>
+            <RecommendationPills recommendation={recommendation} />
+            <a
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-white transition hover:bg-primary-dark"
+              href={directions}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <Navigation aria-hidden="true" size={16} />
+              Cómo llegar
+            </a>
           </div>
-          <RecommendationPills recommendation={recommendation} />
-          <a
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-white transition hover:bg-primary-dark"
-            href={directions}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <Navigation aria-hidden="true" size={16} />
-            Cómo llegar
-          </a>
         </section>
 
         {/* Condiciones de esta hora */}
