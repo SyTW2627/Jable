@@ -1,24 +1,34 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { PlanId } from "../plans";
+import type { ExtraId, PlanId } from "../plans";
 
 interface PreferencesState {
-  plans: PlanId[]; // planes elegidos en la cabecera
+  plans: PlanId[];   // planes elegidos (bienvenida y cabecera)
+  extras: ExtraId[]; // imprescindibles elegidos en la bienvenida
+  onboarded: boolean; // ya ha pasado por la bienvenida
   togglePlan: (id: PlanId) => void;
+  toggleExtra: (id: ExtraId) => void;
   clearPlans: () => void;
+  finishOnboarding: () => void;
 }
 
-// Los planes elegidos se guardan en localStorage (middleware persist de Zustand):
-// quien vuelve a la página sin cuenta los encuentra como los dejó.
+// Añade el elemento si no está y lo quita si ya estaba
+function toggle<T>(list: T[], item: T) {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+}
+
+// Todo se guarda en localStorage (middleware persist de Zustand):
+// quien vuelve a la página sin cuenta lo encuentra como lo dejó y no ve otra vez la bienvenida.
 export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({
       plans: [],
-      togglePlan: (id) =>
-        set((state) => ({
-          plans: state.plans.includes(id) ? state.plans.filter((p) => p !== id) : [...state.plans, id],
-        })),
-      clearPlans: () => set({ plans: [] }),
+      extras: [],
+      onboarded: false,
+      togglePlan: (id) => set((state) => ({ plans: toggle(state.plans, id) })),
+      toggleExtra: (id) => set((state) => ({ extras: toggle(state.extras, id) })),
+      clearPlans: () => set({ plans: [], extras: [] }),
+      finishOnboarding: () => set({ onboarded: true }),
     }),
     { name: "jable-preferencias" }, // clave en localStorage
   ),

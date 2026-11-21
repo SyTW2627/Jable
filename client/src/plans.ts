@@ -39,19 +39,41 @@ export const plans: Plan[] = [
   },
 ];
 
+// Paso 2 de la bienvenida: lo que no puede faltar.
+// El socorrista es imprescindible (deja fuera las playas que no lo tienen);
+// el resto suma puntos a las playas que lo tienen.
+export type ExtraId = "lifeguard" | "blueFlag" | "beachBar" | "nudism";
+
+export interface Extra {
+  id: ExtraId;
+  label: string;
+  description: string;
+  preferences: Partial<Preferences>;
+}
+
+export const extras: Extra[] = [
+  { id: "lifeguard", label: "Socorrista", description: "Solo playas vigiladas", preferences: { needsLifeguard: true } },
+  { id: "blueFlag", label: "Bandera azul", description: "Calidad y servicios", preferences: { wantsBlueFlag: true } },
+  { id: "beachBar", label: "Chiringuito", description: "Algo de comer cerca", preferences: { wantsBeachBar: true } },
+  { id: "nudism", label: "Nudismo", description: "Playas nudistas", preferences: { wantsNudism: true } },
+];
+
 // El límite más estricto de los dos (null = sin límite)
 function stricter(a: number | null, b: number | null | undefined, pick: (x: number, y: number) => number) {
   if (b == null) return a;
   return a === null ? b : pick(a, b);
 }
 
-// Junta los planes elegidos en unas preferencias:
+// Junta los planes (y los imprescindibles) elegidos en unas preferencias:
 // en los límites gana el más estricto y los deseos se suman (si uno lo pide, se pide)
-export function preferencesFromPlans(planIds: PlanId[]): Preferences {
+export function preferencesFromPlans(planIds: PlanId[], extraIds: ExtraId[] = []): Preferences {
   const result: Preferences = { ...defaultPreferences };
+  const chosen = [
+    ...plans.filter((plan) => planIds.includes(plan.id)),
+    ...extras.filter((extra) => extraIds.includes(extra.id)),
+  ];
 
-  for (const plan of plans.filter((p) => planIds.includes(p.id))) {
-    const p = plan.preferences;
+  for (const { preferences: p } of chosen) {
     result.maxWaveHeight = stricter(result.maxWaveHeight, p.maxWaveHeight, Math.min);
     result.maxWindSpeed = stricter(result.maxWindSpeed, p.maxWindSpeed, Math.min);
     result.minWaterTemperature = stricter(result.minWaterTemperature, p.minWaterTemperature, Math.max);
