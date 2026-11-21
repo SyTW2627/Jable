@@ -7,6 +7,40 @@ Currently, two official plugins are available:
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
+## Pruebas unitarias y cobertura (Ubuntu/Linux)
+
+Desde la raíz del repositorio, instala las dependencias y ejecuta los tests:
+
+```bash
+cd client
+npm ci
+npm test
+```
+
+Para generar la cobertura:
+
+```bash
+npm run test:coverage
+```
+
+El informe HTML queda en `client/coverage/index.html` (también se generan los
+informes LCOV en `client/coverage/lcov.info`). No hace falta arrancar el servidor
+ni PostgreSQL: las peticiones de red usadas por los tests se simulan.
+
+### Última ejecución
+
+| Resultado | Valor |
+| --- | ---: |
+| Tests superados | 20/20 |
+| Cobertura de sentencias | 71,42 % |
+| Cobertura de ramas | 76,23 % |
+| Cobertura de funciones | 75,40 % |
+| Cobertura de líneas | 72,58 % |
+
+El cálculo incluye el código de `src`, excepto `src/types.ts` y los propios
+archivos de test. `src/components/MapView.tsx` y `src/main.tsx` no se cubren:
+el mapa depende de Leaflet y el punto de entrada solo monta la aplicación.
+
 ## React Compiler
 
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).

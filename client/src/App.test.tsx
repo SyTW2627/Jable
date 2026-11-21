@@ -1,0 +1,62 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "./App";
+import { getCurrentUser, signIn, signOut } from "./auth";
+import { useBeaches } from "./store/beaches";
+
+vi.mock("./auth", () => ({
+  getCurrentUser: vi.fn(),
+  signIn: vi.fn(),
+  signOut: vi.fn(),
+}));
+
+vi.mock("./components/MapView", () => ({
+  default: () => <div data-testid="map-view" />,
+}));
+
+const user = { id: 7, name: "Ana", email: "ana@example.com", role: "user" };
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+  useBeaches.setState({
+    beaches: [],
+    selected: null,
+    hovered: null,
+    loading: false,
+    error: null,
+  });
+});
+
+describe("App authentication flow", () => {
+  it("opens sign-in, updates the header after login, and signs out", async () => {
+    vi.mocked(getCurrentUser).mockRejectedValue(new Error("No session"));
+    vi.mocked(signIn).mockResolvedValue(user);
+    vi.mocked(signOut).mockResolvedValue();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("[]", { status: 200 })));
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Iniciar sesión" }));
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "secret123" } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Iniciar sesión" }));
+
+    expect(await screen.findByText("Hola, Ana")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    expect(await screen.findByRole("button", { name: "Iniciar sesión" })).toBeTruthy();
+    expect(signOut).toHaveBeenCalledOnce();
+  });
+
+  it("restores an existing session and clears it even when sign-out fails", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(user);
+    vi.mocked(signOut).mockRejectedValue(new Error("Network error"));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("[]", { status: 200 })));
+
+    render(<App />);
+    expect(await screen.findByText("Hola, Ana")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+
+    expect(await screen.findByRole("button", { name: "Iniciar sesión" })).toBeTruthy();
+  });
+});
