@@ -318,4 +318,21 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     await loginDialog.findElement(By.css("button[type='submit']")).click();
     await waitForGreeting(driver);
   });
+
+  it("recuerda los planes elegidos al volver a la página sin cuenta", async () => {
+    const calmChip = By.xpath("//header//button[normalize-space()='Bañarme tranquilo']");
+    const isPressed = async () => (await driver.findElement(calmChip).getAttribute("aria-pressed")) === "true";
+
+    await driver.get(clientUrl);
+    await driver.wait(until.elementLocated(calmChip), 15_000).click();
+    await driver.wait(isPressed, 5_000);
+
+    // Al recargar, el plan sigue elegido (se guarda en localStorage)
+    await driver.navigate().refresh();
+    await driver.wait(until.elementLocated(calmChip), 15_000);
+    await driver.wait(isPressed, 5_000);
+
+    await driver.findElement(calmChip).click(); // lo deja como estaba
+    await driver.wait(async () => !(await isPressed()), 5_000);
+  });
 });

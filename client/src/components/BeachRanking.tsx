@@ -1,7 +1,9 @@
 import { Thermometer, TriangleAlert, Waves, Wind } from "lucide-react";
 import { formatValue } from "../format";
-import { defaultPreferences, rankBeaches, type Recommendation } from "../recommender";
+import { preferencesFromPlans } from "../plans";
+import { rankBeaches, type Recommendation } from "../recommender";
 import { useBeaches } from "../store/beaches";
+import { usePreferences } from "../store/preferences";
 import type { Conditions } from "../types";
 
 // Color del recuadro según la puntuación
@@ -59,8 +61,9 @@ export default function BeachRanking() {
   const select = useBeaches((s) => s.select);
   const hover = useBeaches((s) => s.hover);
 
-  // De momento, con las preferencias por defecto (los chips de planes llegarán con el store de preferencias)
-  const ranked = rankBeaches(beaches, defaultPreferences);
+  // Se recalcula al cambiar los planes elegidos en la cabecera
+  const selectedPlans = usePreferences((s) => s.plans);
+  const ranked = rankBeaches(beaches, preferencesFromPlans(selectedPlans));
 
   return (
     <div className="space-y-4">
@@ -75,6 +78,9 @@ export default function BeachRanking() {
 
       {loading && <p className="text-muted">Cargando playas…</p>}
       {error && <p className="text-danger">{error}</p>}
+      {beaches.length > 0 && ranked.length === 0 && (
+        <p className="text-muted">Ninguna playa cumple lo que buscas. Prueba a quitar algún plan.</p>
+      )}
 
       {ranked.map(({ beach, recommendation }) => (
         <article
