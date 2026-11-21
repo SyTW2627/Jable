@@ -123,6 +123,21 @@ describe("client components", () => {
     expect(item("Agua")).toBe("Agua22°C");
   });
 
+  it("orders the ranking by score, best first, with its score and a summary line", () => {
+    const rough = { ...beach, slug: "brava", name: "Playa Brava", current: { ...current, waveHeight: 2.5 } };
+    const calm = { ...beach, slug: "mansa", name: "Playa Mansa", current };
+    useBeaches.setState({ beaches: [rough, calm] });
+    render(<BeachRanking />);
+
+    const [first, second] = screen.getAllByRole("article");
+    expect(first?.textContent).toContain("Playa Mansa");
+    expect(first?.textContent).toContain("100");
+    expect(first?.textContent).toContain("Mar en calma (0,4 m) · Viento flojo (9 km/h)");
+    expect(second?.textContent).toContain("Playa Brava");
+    expect(second?.textContent).toContain("60");
+    expect(second?.textContent).toContain("Oleaje de 2,5 m");
+  });
+
   it("shows a dash when there are no conditions yet", () => {
     useBeaches.setState({ beaches: [{ ...beach, current: null }] });
     render(<BeachRanking />);
