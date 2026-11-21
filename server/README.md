@@ -22,8 +22,24 @@ src/
 ├── db.ts               cliente de Prisma
 ├── session.ts          crear, leer y borrar la sesión (JWT en cookie)
 ├── middleware/auth.ts  requireAuth y requireRole
-└── routes/             beaches, auth y preferences
+├── routes/             beaches, auth y preferences
+├── conditions/         previsión de Open-Meteo: openMeteo.ts (pedir y convertir),
+│                       refresh.ts (guardar en la BD) y cron.ts (cada hora)
+└── scripts/            refresh-conditions.ts (refresco manual)
 ```
+
+## Condiciones del mar (Open-Meteo)
+
+- Al arrancar (`npm run dev` o `npm start`) se programa un refresco **en el minuto 5 de cada hora**.
+  Si al arrancar no hay datos o tienen más de una hora, refresca en ese momento.
+- Cada refresco hace **2 peticiones** (Marine API y Forecast API, sin clave) con las 40 playas a la vez,
+  guarda **5 días hora a hora** (upsert por playa y hora) y borra las horas de hace más de 2 días.
+- Si una de las dos fuentes falla, se guarda la otra sin borrar los datos que ya había. Si fallan las
+  dos, el error queda en el log y se reintenta a la hora siguiente; la web sigue con lo último guardado.
+- La API solo lee de la base de datos: nunca llama a Open-Meteo en una petición del usuario.
+- Refresco manual: `npm run conditions:refresh`.
+- El oleaje es de la celda de mar más cercana (a 5–12 km de la orilla): es un dato de mar abierto.
+- Atribución obligatoria en la web: "Datos meteorológicos: Open-Meteo (DWD)".
 
 ## Tipos de usuario
 
@@ -69,10 +85,23 @@ Códigos de error comunes: `400` datos no válidos, `401` sin sesión o credenci
 
 | Método y ruta | Sesión | Respuesta |
 | --- | --- | --- |
-| `GET /beaches` | No | `200` con las 40 playas, ordenadas por nombre |
+| `GET /beaches` | No | `200` con las 40 playas, ordenadas por nombre. Cada una lleva `current`: las condiciones de la hora actual (`null` si aún no hay datos) |
 | `GET /beaches/:slug` | No | `200` con la playa; `404` si no existe |
+| `GET /beaches/:slug/conditions` | No | `200` con las condiciones hora a hora, desde hace 24 h hasta el final de la previsión (5 días), ordenadas por hora; `404` si la playa no existe |
 
 En las características de una playa, `null` significa "no lo sabemos".
+
+Cada hora de condiciones tiene esta forma (cualquier valor puede ser `null` si la fuente no lo dio):
+
+| Campo | Unidad |
+| --- | --- |
+| `time` | Hora en UTC (ISO 8601) |
+| `waveHeight`, `wavePeriod`, `waveDirection` | m, s y grados (de dónde viene) |
+| `windSpeed`, `windGusts`, `windDirection` | km/h, km/h y grados (de dónde viene) |
+| `waterTemperature`, `airTemperature` | °C |
+| `uvIndex` | Índice UV |
+| `cloudCover` | % |
+| `fetchedAt` | Cuándo se guardó |
 
 ### Autenticación
 

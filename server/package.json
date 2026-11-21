@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "start": "node --env-file-if-exists=.env dist/index.js",
+    "conditions:refresh": "tsx --env-file=.env src/scripts/refresh-conditions.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:types": "tsc -p tsconfig.test.json"
@@ -23,6 +24,7 @@
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
+    "node-cron": "4.6.0",
     "pg": "8.23.1"
   },
   "devDependencies": {

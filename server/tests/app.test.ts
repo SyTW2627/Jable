@@ -14,6 +14,9 @@ const mocks = vi.hoisted(() => ({
       findMany: vi.fn(),
       findUnique: vi.fn(),
     },
+    conditions: {
+      findMany: vi.fn(),
+    },
     preferences: {
       upsert: vi.fn(),
     },
@@ -71,15 +74,50 @@ describe("health and beach routes", () => {
     expect(body).toEqual({ status: "ok" });
   });
 
-  it("returns beaches ordered by name", async () => {
-    const beaches = [{ slug: "playa-a" }, { slug: "playa-b" }];
-    mocks.prisma.beach.findMany.mockResolvedValue(beaches);
+  it("returns beaches ordered by name with the conditions of the current hour", async () => {
+    vi.useFakeTimers({ now: new Date("2026-11-21T13:42:00Z"), toFake: ["Date"] });
+    const current = { time: "2026-11-21T13:00:00.000Z", waveHeight: 0.4 };
+    mocks.prisma.beach.findMany.mockResolvedValue([
+      { slug: "playa-a", conditions: [current] },
+      { slug: "playa-b", conditions: [] },
+    ]);
 
     const { response, body } = await request("/beaches");
+    vi.useRealTimers();
 
     expect(response.status).toBe(200);
-    expect(body).toEqual(beaches);
-    expect(mocks.prisma.beach.findMany).toHaveBeenCalledWith({ orderBy: { name: "asc" } });
+    expect(body).toEqual([
+      { slug: "playa-a", current },
+      { slug: "playa-b", current: null }, // sin datos del cron todavía
+    ]);
+    const args = mocks.prisma.beach.findMany.mock.calls[0]![0];
+    expect(args.orderBy).toEqual({ name: "asc" });
+    expect(args.include.conditions.where).toEqual({ time: new Date("2026-11-21T13:00:00Z") });
+  });
+
+  it("returns the hourly conditions of a beach from the last 24 hours on", async () => {
+    vi.useFakeTimers({ now: new Date("2026-11-21T13:42:00Z"), toFake: ["Date"] });
+    const hours = [{ time: "2026-11-21T13:00:00.000Z", waveHeight: 0.4 }];
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 7 });
+    mocks.prisma.conditions.findMany.mockResolvedValue(hours);
+
+    const { response, body } = await request("/beaches/playa-a/conditions");
+    vi.useRealTimers();
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual(hours);
+    expect(mocks.prisma.conditions.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { beachId: 7, time: { gte: new Date("2026-11-20T13:42:00Z") } },
+      orderBy: { time: "asc" },
+    }));
+  });
+
+  it("returns 404 for the conditions of a beach that does not exist", async () => {
+    const { response, body } = await request("/beaches/not-found/conditions");
+
+    expect(response.status).toBe(404);
+    expect(body).toEqual({ error: "Playa no encontrada" });
+    expect(mocks.prisma.conditions.findMany).not.toHaveBeenCalled();
   });
 
   it("returns a beach by slug or a 404 when it does not exist", async () => {
