@@ -18,6 +18,22 @@ export interface Conditions {
   fetchedAt: string;         // cuándo lo guardó el servidor
 }
 
+// Preferencias del usuario (mismos campos que GET /preferences).
+// En los números, null = sin límite (el recomendador usa un valor por defecto)
+export interface Preferences {
+  maxWaveHeight: number | null;       // m
+  maxWindSpeed: number | null;        // km/h
+  minWaterTemperature: number | null; // °C
+  preferredSurface: Surface | null;
+  wantsCalmWater: boolean;
+  wantsSurf: boolean;
+  needsAccessible: boolean; // imprescindible
+  needsLifeguard: boolean;  // imprescindible
+  wantsNudism: boolean;
+  wantsBlueFlag: boolean;
+  wantsBeachBar: boolean;
+}
+
 // Lo que devuelve GET /beaches. null = no lo sabemos
 export interface Beach {
   id: number;
