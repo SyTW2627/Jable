@@ -7,7 +7,7 @@ import Header from "./components/Header";
 import Mainpage from "./pages/Mainpage";
 import * as auth from "./auth";
 import { useBeaches } from "./store/beaches";
-import type { Beach } from "./types";
+import type { Beach, Conditions } from "./types";
 
 vi.mock("./components/MapView", () => ({
   default: () => <div data-testid="map-view" />,
@@ -34,6 +34,22 @@ const beach: Beach = {
   hasBeachBar: false,
   allowsDogs: null,
   blueFlag: true,
+  current: null,
+};
+
+const current: Conditions = {
+  time: "2026-11-21T13:00:00.000Z",
+  waveHeight: 0.4,
+  wavePeriod: 9,
+  waveDirection: 310,
+  windSpeed: 9.4,
+  windGusts: 15,
+  windDirection: 45,
+  waterTemperature: 22.4,
+  airTemperature: 24,
+  uvIndex: 6,
+  cloudCover: 20,
+  fetchedAt: "2026-11-21T13:05:00.000Z",
 };
 
 afterEach(() => {
@@ -94,6 +110,26 @@ describe("client components", () => {
     expect(useBeaches.getState().selected).toEqual(beach);
     fireEvent.mouseLeave(beachCard);
     expect(useBeaches.getState().hovered).toBeNull();
+  });
+
+  it("shows the current waves, wind and water temperature of each ranked beach", () => {
+    useBeaches.setState({ beaches: [{ ...beach, current }] });
+    render(<BeachRanking />);
+
+    // Cada dato va junto a su etiqueta (oculta a la vista, la lee el lector de pantalla)
+    const item = (label: string) => screen.getByText(label).closest("div")?.textContent;
+    expect(item("Oleaje")).toBe("Oleaje0,4m");
+    expect(item("Viento")).toBe("Viento9km/h");
+    expect(item("Agua")).toBe("Agua22°C");
+  });
+
+  it("shows a dash when there are no conditions yet", () => {
+    useBeaches.setState({ beaches: [{ ...beach, current: null }] });
+    render(<BeachRanking />);
+
+    for (const label of ["Oleaje", "Viento", "Agua"]) {
+      expect(screen.getByText(label).closest("div")?.textContent).toBe(`${label}–`);
+    }
   });
 
   it("renders loading and error feedback in the ranking", () => {

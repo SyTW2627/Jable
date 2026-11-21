@@ -45,6 +45,21 @@ const beach = {
   hasBeachBar: true,
   allowsDogs: false,
   blueFlag: true,
+  // Condiciones de esta hora, como las devuelve GET /beaches
+  current: {
+    time: "2026-11-21T13:00:00.000Z",
+    waveHeight: 0.4,
+    wavePeriod: 9,
+    waveDirection: 310,
+    windSpeed: 9,
+    windGusts: 15,
+    windDirection: 45,
+    waterTemperature: 22,
+    airTemperature: 24,
+    uvIndex: 6,
+    cloudCover: 20,
+    fetchedAt: "2026-11-21T13:05:00.000Z",
+  },
 };
 
 function corsHeaders() {
@@ -242,6 +257,7 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
 
     const card = await driver.wait(until.elementLocated(By.css("article")), 15_000);
     assert.match(await card.getText(), /Playa E2E/);
+    assert.match(await card.getText(), /0,4\s*m/); // oleaje de esta hora
     await card.click();
 
     const detailsHeading = await driver.wait(
