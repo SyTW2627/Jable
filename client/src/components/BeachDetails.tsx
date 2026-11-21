@@ -1,19 +1,7 @@
-import { surfaceLabels } from "../labels";
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router";
+import { beachFeatures } from "../labels";
 import { useBeaches } from "../store/beaches";
-import type { WaterQuality } from "../types";
-
-const waterQualityLabels: Record<WaterQuality, string> = {
-  EXCELLENT: "Excelente",
-  GOOD: "Buena",
-  SUFFICIENT: "Suficiente",
-  POOR: "Insuficiente",
-};
-
-// null = no lo sabemos
-function yesNo(value: boolean | null) {
-  if (value === null) return "Sin datos";
-  return value ? "Sí" : "No";
-}
 
 export default function BeachDetails() {
   const beach = useBeaches((s) => s.selected);
@@ -26,39 +14,32 @@ export default function BeachDetails() {
     );
   }
 
-  const items = [
-    { label: "Superficie", value: beach.surface ? surfaceLabels[beach.surface] : "Sin datos", icon: "🏖️" },
-    { label: "Calidad del agua", value: beach.waterQuality ? waterQualityLabels[beach.waterQuality] : "Sin datos", icon: "💧" },
-    { label: "Bandera azul", value: yesNo(beach.blueFlag), icon: "🏳️" },
-    { label: "Socorrista", value: yesNo(beach.hasLifeguard), icon: "🛟" },
-    { label: "Accesible", value: yesNo(beach.isAccessible), icon: "♿" },
-    { label: "Agua tranquila", value: yesNo(beach.calmWater), icon: "🌊" },
-    { label: "Surf", value: yesNo(beach.surfSpot), icon: "🏄" },
-    { label: "Nudista", value: yesNo(beach.nudism), icon: "🌞" },
-    { label: "Aparcamiento", value: yesNo(beach.hasParking), icon: "🅿️" },
-    { label: "Duchas", value: yesNo(beach.hasShowers), icon: "🚿" },
-    { label: "Chiringuito", value: yesNo(beach.hasBeachBar), icon: "🍹" },
-    { label: "Perros", value: yesNo(beach.allowsDogs), icon: "🐕" },
-  ];
-
   return (
     <div className="bg-surface rounded-jable shadow-jable-card p-5">
-      <h2 className="text-xl font-bold text-foreground mb-1">
-        {beach.name}
-      </h2>
-
-      <p className="text-sm text-muted mb-4">
-        {beach.municipality} · Tenerife
-      </p>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-foreground mb-1">
+            {beach.name}
+          </h2>
+          <p className="text-sm text-muted">
+            {beach.municipality} · Tenerife
+          </p>
+        </div>
+        <Link className="flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline" to={`/playas/${beach.slug}`}>
+          Ver ficha completa
+          <ChevronRight aria-hidden="true" size={16} />
+        </Link>
+      </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {items.map((item) => (
+        {beachFeatures(beach).map((item) => (
           <div
             key={item.label}
             className="bg-sand rounded-lg p-3"
           >
-            <p className="text-xs text-muted">
-              {item.icon} {item.label}
+            <p className="flex items-center gap-1.5 text-xs text-muted">
+              <item.Icon aria-hidden="true" size={14} />
+              {item.label}
             </p>
 
             <p className="font-semibold text-foreground mt-1">

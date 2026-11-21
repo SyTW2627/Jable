@@ -106,6 +106,18 @@ async function handleApi(request, response) {
     return;
   }
 
+  // Previsión hora a hora: desde hace 24 h hasta dentro de 3 días, con calma a mediodía
+  if (request.method === "GET" && url.pathname === `/beaches/${beach.slug}/conditions`) {
+    const firstHour = Math.floor(Date.now() / 3_600_000) * 3_600_000 - 24 * 3_600_000;
+    const hours = Array.from({ length: 96 }, (_, i) => {
+      const time = new Date(firstHour + i * 3_600_000);
+      const hour = time.getUTCHours();
+      return { ...beach.current, time: time.toISOString(), waveHeight: hour >= 11 && hour <= 15 ? 0.3 : 1.4 };
+    });
+    send(response, 200, hours);
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/auth/me") {
     const user = sessions.get(requestCookie(request));
     send(response, user ? 200 : 401, user ?? { error: "Tienes que iniciar sesión" });
@@ -297,6 +309,22 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     assert.equal(await detailsHeading.getText(), "Playa E2E");
     assert.match(await driver.findElement(By.css("main")).getText(), /Adeje/);
     assert.match(await driver.findElement(By.css("main")).getText(), /Arena/);
+  });
+
+  it("abre la ficha de la playa con su curva de oleaje y vuelve al inicio", async () => {
+    await openApp(driver);
+    await driver.wait(until.elementLocated(By.xpath("//a[normalize-space()='Ver playa']")), 15_000).click();
+
+    // URL propia de la ficha, título y curva del día
+    await driver.wait(until.urlContains("/playas/playa-e2e"), 10_000);
+    const title = await driver.wait(until.elementLocated(By.css("h1")), 10_000);
+    assert.equal(await title.getText(), "Playa E2E");
+    await driver.wait(until.elementLocated(By.xpath("//h2[normalize-space()='El mar hoy']")), 10_000);
+    await driver.wait(until.elementLocated(By.css("svg[aria-label^='Altura de ola de hoy']")), 10_000);
+
+    // El botón "Atrás" del navegador vuelve a las recomendaciones
+    await driver.navigate().back();
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿A qué playa voy hoy?']")), 10_000);
   });
 
   it("permite registrarse, mantiene la sesión y volver a iniciar sesión", async () => {
