@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AuthPage from "./pages/AuthPage";
 import BeachDetails from "./components/BeachDetails";
@@ -126,19 +126,25 @@ describe("client components", () => {
     expect(item("Agua")).toBe("Agua22°C");
   });
 
-  it("orders the ranking by score, best first, with its score and a summary line", () => {
+  it("shows the best beach first, explained, and the others below with a summary line", () => {
     const rough = { ...beach, slug: "brava", name: "Playa Brava", current: { ...current, waveHeight: 2.5 } };
     const calm = { ...beach, slug: "mansa", name: "Playa Mansa", current };
     useBeaches.setState({ beaches: [rough, calm] });
     render(<BeachRanking />);
 
-    const [first, second] = screen.getAllByRole("article");
-    expect(first?.textContent).toContain("Playa Mansa");
-    expect(first?.textContent).toContain("100");
-    expect(first?.textContent).toContain("Mar en calma (0,4 m) · Viento flojo (9 km/h)");
-    expect(second?.textContent).toContain("Playa Brava");
-    expect(second?.textContent).toContain("60");
-    expect(second?.textContent).toContain("Oleaje de 2,5 m");
+    // "Tu mejor opción": puntuación, etiqueta y todos los motivos
+    const best = screen.getByRole("region", { name: "Tu mejor opción" });
+    expect(within(best).getByRole("heading", { name: "Playa Mansa" })).toBeTruthy();
+    expect(best.textContent).toContain("100");
+    expect(best.textContent).toContain("Ideal hoy");
+    expect(within(best).getByText("Mar en calma (0,4 m)")).toBeTruthy();
+    expect(within(best).getByRole("link", { name: "Cómo llegar" }).getAttribute("href")).toContain("destination=28.1,-16.7");
+
+    // "Otras buenas opciones": el resto, con su primer aviso
+    const [, other] = screen.getAllByRole("article");
+    expect(other?.textContent).toContain("Playa Brava");
+    expect(other?.textContent).toContain("60");
+    expect(other?.textContent).toContain("Oleaje de 2,5 m");
   });
 
   it("turns a plan on and off from the header", () => {

@@ -1,5 +1,6 @@
 import { Thermometer, TriangleAlert, Waves, Wind } from "lucide-react";
 import { formatValue } from "../format";
+import BestOption from "./BestOption";
 import { preferencesFromPlans } from "../plans";
 import { rankBeaches, type Recommendation } from "../recommender";
 import { useBeaches } from "../store/beaches";
@@ -63,26 +64,29 @@ export default function BeachRanking() {
 
   // Se recalcula al cambiar los planes elegidos en la cabecera
   const selectedPlans = usePreferences((s) => s.plans);
-  const ranked = rankBeaches(beaches, preferencesFromPlans(selectedPlans));
+  const selectedExtras = usePreferences((s) => s.extras);
+  const ranked = rankBeaches(beaches, preferencesFromPlans(selectedPlans, selectedExtras));
+
+  const [best, ...others] = ranked;
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground font-serif">
-          Ranking en Tenerife
-        </h2>
-        <p className="text-sm text-muted">
-          Las mejores opciones según las condiciones actuales
-        </p>
-      </div>
-
       {loading && <p className="text-muted">Cargando playas…</p>}
       {error && <p className="text-danger">{error}</p>}
       {beaches.length > 0 && ranked.length === 0 && (
         <p className="text-muted">Ninguna playa cumple lo que buscas. Prueba a quitar algún plan.</p>
       )}
 
-      {ranked.map(({ beach, recommendation }) => (
+      {best && <BestOption ranked={best} />}
+
+      {others.length > 0 && (
+        <div className="flex items-baseline gap-3 pt-4">
+          <h2 className="font-serif text-2xl text-foreground">Otras buenas opciones</h2>
+          <span className="text-xs text-muted">{ranked.length} playas encajan</span>
+        </div>
+      )}
+
+      {others.map(({ beach, recommendation }) => (
         <article
           key={beach.slug}
           onClick={() => select(beach.slug)}
