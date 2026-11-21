@@ -1,4 +1,6 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AuthPage from "./pages/AuthPage";
 import BeachDetails from "./components/BeachDetails";
@@ -9,6 +11,9 @@ import * as auth from "./auth";
 import { useBeaches } from "./store/beaches";
 import { usePreferences } from "./store/preferences";
 import type { Beach, Conditions } from "./types";
+
+// Los componentes usan enlaces (react-router): en los tests van dentro de un MemoryRouter
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 vi.mock("./components/MapView", () => ({
   default: () => <div data-testid="map-view" />,

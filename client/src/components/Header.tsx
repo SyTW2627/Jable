@@ -1,4 +1,5 @@
 import { Accessibility, Baby, Droplet, LogOut, Waves, X, type LucideIcon } from "lucide-react";
+import { Link } from "react-router";
 import type { AuthUser } from "../auth";
 import { plans, type PlanId } from "../plans";
 import { usePreferences } from "../store/preferences";
@@ -8,6 +9,7 @@ interface HeaderProps {
   onSignIn: () => void;
   onSignUp: () => void;
   onSignOut: () => void;
+  compact?: boolean; // solo la barra superior (ficha de playa)
 }
 
 // Icono de cada plan (los planes en sí están en plans.ts)
@@ -33,15 +35,15 @@ function initials(name: string) {
     .join("");
 }
 
-export default function Header({ user, onSignIn, onSignUp, onSignOut }: HeaderProps) {
+export default function Header({ user, onSignIn, onSignUp, onSignOut, compact = false }: HeaderProps) {
   const selectedPlans = usePreferences((s) => s.plans);
   const togglePlan = usePreferences((s) => s.togglePlan);
 
   return (
     <header className="bg-jable-gradient text-white">
-      {/* Barra superior: marca y sesión */}
+      {/* Barra superior: marca (vuelve al inicio) y sesión */}
       <nav className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-4 md:px-10">
-        <span className="text-lg font-bold tracking-[0.3em] text-ocean">JABLE</span>
+        <Link className="text-lg font-bold tracking-[0.3em] text-ocean" to="/">JABLE</Link>
 
         {user ? (
           <div className="flex items-center gap-3 text-sm">
@@ -70,36 +72,38 @@ export default function Header({ user, onSignIn, onSignUp, onSignOut }: HeaderPr
         )}
       </nav>
 
-      {/* Titular, fecha y planes */}
-      <div className="mx-auto max-w-[1400px] px-5 pb-7 pt-3 md:px-10">
-        <h1 className="font-serif text-4xl md:text-5xl">¿A qué playa voy hoy?</h1>
-        <p className="mt-2 text-white/80 first-letter:uppercase">{today()}</p>
+      {/* Titular, fecha y planes (no en la ficha, que tiene su propio título) */}
+      {!compact && (
+        <div className="mx-auto max-w-[1400px] px-5 pb-7 pt-3 md:px-10">
+          <h1 className="font-serif text-4xl md:text-5xl">¿A qué playa voy hoy?</h1>
+          <p className="mt-2 text-white/80 first-letter:uppercase">{today()}</p>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {plans.map(({ id, label, description }) => {
-            const Icon = planIcons[id];
-            const active = selectedPlans.includes(id);
-            return (
-              <button
-                key={id}
-                aria-pressed={active}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                  active
-                    ? "border-surface bg-surface text-primary-dark hover:bg-ocean"
-                    : "border-white/25 hover:bg-white/10"
-                }`}
-                onClick={() => togglePlan(id)}
-                title={description}
-                type="button"
-              >
-                <Icon aria-hidden="true" size={16} />
-                {label}
-                {active && <X aria-hidden="true" size={14} />}
-              </button>
-            );
-          })}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {plans.map(({ id, label, description }) => {
+              const Icon = planIcons[id];
+              const active = selectedPlans.includes(id);
+              return (
+                <button
+                  key={id}
+                  aria-pressed={active}
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                    active
+                      ? "border-surface bg-surface text-primary-dark hover:bg-ocean"
+                      : "border-white/25 hover:bg-white/10"
+                  }`}
+                  onClick={() => togglePlan(id)}
+                  title={description}
+                  type="button"
+                >
+                  <Icon aria-hidden="true" size={16} />
+                  {label}
+                  {active && <X aria-hidden="true" size={14} />}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

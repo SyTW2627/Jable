@@ -1,7 +1,15 @@
 import { create } from "zustand";
-import type { Beach } from "../types";
+import type { Beach, Conditions } from "../types";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+
+// Condiciones hora a hora de una playa (desde hace 24 h hasta el final de la previsión).
+// Solo las usa la ficha, así que no se guardan en el store.
+export async function fetchConditions(slug: string): Promise<Conditions[]> {
+  const res = await fetch(`${API_URL}/beaches/${encodeURIComponent(slug)}/conditions`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
 
 interface BeachesState {
   beaches: Beach[];

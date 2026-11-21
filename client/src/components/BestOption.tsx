@@ -1,7 +1,8 @@
 import { Check, ChevronRight, Navigation, Sun, Thermometer, TriangleAlert, Waves, Wind } from "lucide-react";
 import { formatValue } from "../format";
 import { scoreLabel } from "../labels";
-import type { RankedBeach } from "../recommender";
+import { Link } from "react-router";
+import type { RankedBeach, Recommendation } from "../recommender";
 import { useBeaches } from "../store/beaches";
 import type { Conditions } from "../types";
 
@@ -35,6 +36,26 @@ function Readings({ current }: { current: Conditions | null }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+// Por qué encaja (✓) y qué conviene tener en cuenta (⚠). También la usa la ficha.
+export function RecommendationPills({ recommendation }: { recommendation: Recommendation }) {
+  return (
+    <ul className="flex flex-wrap gap-2 text-sm">
+      {recommendation.reasons.map((reason) => (
+        <li key={reason} className="flex items-center gap-1 rounded-full bg-sand px-3 py-1 text-foreground">
+          <Check aria-hidden="true" className="text-primary" size={14} />
+          {reason}
+        </li>
+      ))}
+      {recommendation.warnings.map((warning) => (
+        <li key={warning} className="flex items-center gap-1 rounded-full border border-danger/40 px-3 py-1 text-danger">
+          <TriangleAlert aria-hidden="true" size={14} />
+          {warning}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -75,33 +96,18 @@ export default function BestOption({ ranked }: { ranked: RankedBeach }) {
           </div>
         </div>
 
-        {/* Por qué encaja y qué conviene tener en cuenta */}
-        <ul className="flex flex-wrap gap-2 text-sm">
-          {recommendation.reasons.map((reason) => (
-            <li key={reason} className="flex items-center gap-1 rounded-full bg-sand px-3 py-1 text-foreground">
-              <Check aria-hidden="true" className="text-primary" size={14} />
-              {reason}
-            </li>
-          ))}
-          {recommendation.warnings.map((warning) => (
-            <li key={warning} className="flex items-center gap-1 rounded-full border border-danger/40 px-3 py-1 text-danger">
-              <TriangleAlert aria-hidden="true" size={14} />
-              {warning}
-            </li>
-          ))}
-        </ul>
+        <RecommendationPills recommendation={recommendation} />
 
         <Readings current={beach.current} />
 
         <div className="flex flex-wrap gap-3">
-          {/* El clic llega a la tarjeta, que selecciona la playa; el botón está para el teclado */}
-          <button
+          <Link
             className="flex items-center gap-1 rounded-full bg-primary px-5 py-2.5 font-bold text-white transition hover:bg-primary-dark"
-            type="button"
+            to={`/playas/${beach.slug}`}
           >
             Ver playa
             <ChevronRight aria-hidden="true" size={18} />
-          </button>
+          </Link>
           <a
             className="flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 font-bold text-foreground transition hover:bg-sand"
             href={directions}

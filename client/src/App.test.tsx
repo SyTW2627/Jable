@@ -1,4 +1,6 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render as rtlRender, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { getCurrentUser, signIn, signOut } from "./auth";
@@ -10,6 +12,9 @@ vi.mock("./auth", () => ({
   signIn: vi.fn(),
   signOut: vi.fn(),
 }));
+
+// Los componentes usan enlaces (react-router): en los tests van dentro de un MemoryRouter
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 vi.mock("./components/MapView", () => ({
   default: () => <div data-testid="map-view" />,
