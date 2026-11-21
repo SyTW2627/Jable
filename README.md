@@ -76,16 +76,17 @@ se sustituye por un API local de prueba; no hace falta PostgreSQL ni Docker.
 
 Requiere Node.js 24 y las dependencias del cliente y de la raíz del repositorio.
 Selenium Manager descarga Chrome y ChromeDriver al ejecutar la primera prueba
-(se necesita conexión a Internet). En Ubuntu 24.04 instala las bibliotecas de
-sistema necesarias para Chrome:
+(se necesita conexión a Internet). Chrome necesita algunas bibliotecas del
+sistema. En Ubuntu 22.04 (y WSL):
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y \
-  libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 \
-  libcairo2 libpango-1.0-0 libxdamage1 libxcb-render0 \
-  libpixman-1-0 libthai0 libdatrie1
+sudo apt-get install -y libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+  libxcomposite1 libxdamage1 libxrandr2 libgbm1 libxkbcommon0 libpango-1.0-0 libasound2
 ```
+
+En Ubuntu 24.04 algunos paquetes llevan el sufijo `t64` (por ejemplo
+`libatk1.0-0t64` y `libasound2t64`).
 
 Desde la raíz del repositorio, instala las dependencias y lanza la suite:
 

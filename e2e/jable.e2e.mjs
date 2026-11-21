@@ -177,10 +177,10 @@ async function createDriver() {
 }
 
 async function waitForGreeting(webDriver) {
-  await webDriver.wait(async () => {
-    const greetings = await webDriver.findElements(By.css("header .text-teal-50"));
-    return greetings.length > 0 && (await greetings[0].getText()).includes("Hola, Usuario E2E");
-  }, 10_000);
+  await webDriver.wait(
+    until.elementLocated(By.xpath("//header//span[contains(., 'Hola, Usuario E2E')]")),
+    10_000,
+  );
 }
 
 describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
