@@ -1,3 +1,4 @@
+import { Accessibility, Baby, Droplet, LogOut, Waves, type LucideIcon } from "lucide-react";
 import type { AuthUser } from "../auth";
 
 interface HeaderProps {
@@ -7,48 +8,80 @@ interface HeaderProps {
   onSignOut: () => void;
 }
 
+// Planes del recomendador (todavía sin efecto: llegarán con el store de preferencias)
+const plans: { label: string; Icon: LucideIcon }[] = [
+  { label: "Bañarme tranquilo", Icon: Droplet },
+  { label: "Surf o bodyboard", Icon: Waves },
+  { label: "Ir con niños", Icon: Baby },
+  { label: "Accesible", Icon: Accessibility },
+];
+
+// "sábado, 21 de noviembre" (la mayúscula inicial la pone CSS con first-letter)
+function today() {
+  return new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+}
+
+// Iniciales para el avatar: "Ana López" → "AL"
+function initials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}
+
 export default function Header({ user, onSignIn, onSignUp, onSignOut }: HeaderProps) {
   return (
-    <header className="bg-jable-gradient text-white px-8 md:px-12 py-6 shadow-md w-full">
-      <div className="w-full max-w-[1400px]">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="mb-1 text-2xl font-bold uppercase tracking-[0.2em] text-ocean">
-              Jable
-            </p>
-            {!user && (
-              <div className="flex items-center gap-2">
-                <button className="rounded-full border border-white/40 px-3 py-1.5 text-sm font-medium transition hover:bg-white/10" onClick={onSignIn} type="button">
-                  Iniciar sesión
-                </button>
-                <button className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-primary transition hover:bg-ocean" onClick={onSignUp} type="button">
-                  Crear cuenta
-                </button>
-              </div>
-            )}
+    <header className="bg-jable-gradient text-white">
+      {/* Barra superior: marca y sesión */}
+      <nav className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-4 md:px-10">
+        <span className="text-lg font-bold tracking-[0.3em] text-ocean">JABLE</span>
+
+        {user ? (
+          <div className="flex items-center gap-3 text-sm">
+            <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ocean text-xs font-bold text-primary-dark">
+              {initials(user.name)}
+            </span>
+            <span className="hidden text-ocean sm:inline">Hola, {user.name}</span>
+            <button
+              className="flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-1.5 font-medium transition hover:bg-white/10"
+              onClick={onSignOut}
+              type="button"
+            >
+              <LogOut aria-hidden="true" size={16} />
+              Cerrar sesión
+            </button>
           </div>
-          {user ? (
-            <div className="flex items-center gap-3 text-sm">
-              <span className="text-teal-50">Hola, {user.name}</span>
-              <button className="rounded-full border border-white/30 px-3 py-1.5 font-medium transition hover:bg-white/10" onClick={onSignOut} type="button">
-                Cerrar sesión
-              </button>
-            </div>
-          ) : null}
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold mb-5 font-serif tracking-tight">
-          ¿A qué playa voy hoy?
-        </h1>
-        <div className="flex flex-wrap gap-2">
-          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
-            <span className="text-sm">👦</span> Calma para niños
-          </button>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
-            <span className="text-sm">🏄</span> Olas para surf
-          </button>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/5 rounded-full text-xs hover:bg-white/20 transition">
-            <span className="text-sm">♿</span> Accesible
-          </button>
+        ) : (
+          <div className="flex items-center gap-2 text-sm">
+            <button className="rounded-full px-3 py-1.5 font-medium transition hover:bg-white/10" onClick={onSignIn} type="button">
+              Iniciar sesión
+            </button>
+            <button className="rounded-full bg-surface px-4 py-1.5 font-bold text-primary transition hover:bg-ocean" onClick={onSignUp} type="button">
+              Crear cuenta
+            </button>
+          </div>
+        )}
+      </nav>
+
+      {/* Titular, fecha y planes */}
+      <div className="mx-auto max-w-[1400px] px-5 pb-7 pt-3 md:px-10">
+        <h1 className="font-serif text-4xl md:text-5xl">¿A qué playa voy hoy?</h1>
+        <p className="mt-2 text-white/80 first-letter:uppercase">{today()}</p>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {plans.map(({ label, Icon }) => (
+            <button
+              key={label}
+              aria-pressed={false}
+              className="flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-sm font-medium transition hover:bg-white/10"
+              type="button"
+            >
+              <Icon aria-hidden="true" size={16} />
+              {label}
+            </button>
+          ))}
         </div>
       </div>
     </header>

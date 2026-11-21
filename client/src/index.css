@@ -1,19 +1,29 @@
 @import "tailwindcss";
 
-/* Paleta de Jable: cada --color-x genera bg-x, text-x, border-x… */
+/* Paleta de Jable: cada --color-x genera bg-x, text-x, border-x…
+   y cada --font-x genera font-x (font-sans, font-serif, font-mono) */
 @theme {
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-serif: "Young Serif", Georgia, serif;          /* solo titulares */
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace; /* solo puntuaciones */
+
   --color-primary: #005765;
   --color-primary-light: #007279;
   --color-primary-dark: #004254;
+  --color-primary-darkest: #00303D;  /* fondo del modo oscuro */
 
   --color-background: #FBF4E6;
   --color-surface: #FFFDF7;
   --color-ocean: #AAD3DF;
   --color-sand: #F0E7D6;
+  --color-line: #E3D5BC;             /* bordes y separadores */
 
   --color-foreground: #173B43;
-  --color-muted: #82969A;
+  --color-muted: #566F75;            /* antes #82969A: no llegaba al contraste AA */
 
+  --color-coral: #F07C4F;            /* acento único: "ahora" y selección */
+
+  /* Rojo, ámbar y verde: reservados para banderas y estados */
   --color-success: #00A77B;
   --color-warning: #F5B323;
   --color-danger: #F07C4F;
@@ -30,7 +40,7 @@
 /* Configuración global de Jable */
 
 :root {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--color-foreground);
   background: var(--color-background);
 
@@ -113,6 +123,6 @@ button {
 }
 
 .leaflet-marker-icon.resaltado {
-  background: var(--color-danger);
+  background: var(--color-coral);
   box-shadow: 0 0 0 6px rgb(240 124 79 / 0.4), 0 0 0 12px rgb(240 124 79 / 0.15);
 }
