@@ -22,6 +22,7 @@ const beach: Beach = {
   hasBeachBar: false,
   allowsDogs: null,
   blueFlag: true,
+  current: null,
 };
 
 afterEach(() => {

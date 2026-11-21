@@ -1,5 +1,7 @@
+import { Thermometer, Waves, Wind } from "lucide-react";
+import { formatValue } from "../format";
 import { useBeaches } from "../store/beaches";
-import type { Beach } from "../types";
+import type { Beach, Conditions } from "../types";
 
 // Color del recuadro según la puntuación (sin puntuación hasta tener el recomendador)
 function scoreColor(score: number | null) {
@@ -21,6 +23,32 @@ function highlights(beach: Beach) {
     beach.hasBeachBar && "Chiringuito",
   ].filter(Boolean);
   return tags.slice(0, 3).join(" · ");
+}
+
+// Oleaje, viento y agua de esta hora ("–" si aún no hay datos)
+function ConditionsSummary({ current }: { current: Conditions | null }) {
+  const items = [
+    { label: "Oleaje", Icon: Waves, value: formatValue(current?.waveHeight, 1), unit: "m" },
+    { label: "Viento", Icon: Wind, value: formatValue(current?.windSpeed), unit: "km/h" },
+    { label: "Agua", Icon: Thermometer, value: formatValue(current?.waterTemperature), unit: "°C" },
+  ];
+
+  return (
+    <dl className="flex shrink-0 gap-4 text-sm">
+      {items.map(({ label, Icon, value, unit }) => (
+        <div key={label} className="flex items-center gap-1.5" title={label}>
+          <dt>
+            <Icon aria-hidden="true" className="text-muted" size={16} />
+            <span className="sr-only">{label}</span>
+          </dt>
+          <dd className="font-bold text-foreground tabular-nums">
+            {value}
+            {value !== "–" && <span className="ml-0.5 text-xs font-normal text-muted">{unit}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export default function BeachRanking() {
@@ -63,10 +91,14 @@ export default function BeachRanking() {
             {score ?? "–"}
           </div>
 
-          <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-foreground text-lg">{beach.name}</h3>
-            <p className="text-sm text-muted">{beach.municipality}</p>
-            <p className="text-sm text-muted">{highlights(beach)}</p>
+          {/* En móvil, las condiciones van debajo del nombre; desde sm, a la derecha */}
+          <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h3 className="font-bold text-foreground text-lg">{beach.name}</h3>
+              <p className="text-sm text-muted">{beach.municipality}</p>
+              <p className="text-sm text-muted">{highlights(beach)}</p>
+            </div>
+            <ConditionsSummary current={beach.current} />
           </div>
         </article>
       ))}
