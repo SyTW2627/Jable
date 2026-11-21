@@ -68,6 +68,40 @@ cd server
 npm run dev            # http://localhost:3000/health
 ```
 
+### Pruebas End-to-End con Selenium
+
+Las pruebas abren la interfaz real en Chromium y cubren la navegación de playas,
+registro, persistencia de sesión, cierre de sesión e inicio de sesión. El backend
+se sustituye por un API local de prueba; no hace falta PostgreSQL ni Docker.
+
+Requiere Node.js 24 y las dependencias del cliente y de la raíz del repositorio.
+Selenium Manager descarga Chrome y ChromeDriver al ejecutar la primera prueba
+(se necesita conexión a Internet). Chrome necesita algunas bibliotecas del
+sistema. En Ubuntu 22.04 (y WSL):
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+  libxcomposite1 libxdamage1 libxrandr2 libgbm1 libxkbcommon0 libpango-1.0-0 libasound2
+```
+
+En Ubuntu 24.04 algunos paquetes llevan el sufijo `t64` (por ejemplo
+`libatk1.0-0t64` y `libasound2t64`).
+
+Desde la raíz del repositorio, instala las dependencias y lanza la suite:
+
+```bash
+npm ci
+cd client && npm ci && cd ..
+npm run test:e2e
+```
+
+La suite se ejecuta en modo headless y también acepta un navegador instalado
+localmente mediante `CHROME_BIN=/ruta/al/chrome`.
+
+Última ejecución: **2/2 pruebas E2E superadas**. Los tests levantan y cierran
+automáticamente el cliente Vite y el API de prueba.
+
 Variables de entorno, tipos de usuario y rutas de la API: [`server/README.md`](server/README.md).
 
 Comandos útiles:

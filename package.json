@@ -1,5 +1,9 @@
 {
+  "scripts": {
+    "test:e2e": "node --test e2e/jable.e2e.mjs"
+  },
   "devDependencies": {
+    "selenium-webdriver": "^4.53.0",
     "typescript": "^7.0.2"
   }
 }
