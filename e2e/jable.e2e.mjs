@@ -198,6 +198,17 @@ async function waitForGreeting(webDriver) {
   );
 }
 
+// Abre la página principal. Cada test usa un Chrome nuevo (localStorage vacío),
+// así que primero aparece la bienvenida: se salta con "Ver todas sin filtrar".
+async function openApp(webDriver) {
+  await webDriver.get(clientUrl);
+  const heading = await webDriver.wait(until.elementLocated(By.css("h1")), 15_000);
+  if ((await heading.getText()) === "¿Qué plan tienes hoy?") {
+    await webDriver.findElement(By.xpath("//button[normalize-space()='Ver todas sin filtrar']")).click();
+  }
+  await webDriver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿A qué playa voy hoy?']")), 10_000);
+}
+
 describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
   before(async () => {
     if (!existsSync(viteEntry)) {
@@ -250,15 +261,34 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     driver = undefined;
   });
 
-  it("permite recorrer el listado de playas y abrir sus detalles", async () => {
+  it("muestra la bienvenida la primera vez y aplica lo elegido", async () => {
     await driver.get(clientUrl);
-    await driver.wait(until.elementLocated(By.css("h1")), 15_000);
-    assert.equal(await driver.findElement(By.css("h1")).getText(), "¿A qué playa voy hoy?");
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿Qué plan tienes hoy?']")), 15_000);
+
+    await driver.findElement(By.xpath("//button[contains(., 'Bañarme tranquilo')]")).click();
+    await driver.findElement(By.xpath("//button[normalize-space()='Siguiente']")).click();
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿Algo imprescindible?']")), 5_000);
+    await driver.findElement(By.xpath("//button[contains(., 'Socorrista')]")).click();
+    await driver.findElement(By.xpath("//button[normalize-space()='Ver mis playas']")).click();
+
+    // Página principal con el plan ya marcado en la cabecera y la playa recomendada
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿A qué playa voy hoy?']")), 10_000);
+    const chip = await driver.findElement(By.xpath("//header//button[normalize-space()='Bañarme tranquilo']"));
+    assert.equal(await chip.getAttribute("aria-pressed"), "true");
+    await driver.wait(until.elementLocated(By.xpath("//h2[normalize-space()='Tu mejor opción']")), 10_000);
+
+    // Al recargar ya no sale la bienvenida (se recuerda en localStorage)
+    await driver.navigate().refresh();
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿A qué playa voy hoy?']")), 10_000);
+  });
+
+  it("permite recorrer el listado de playas y abrir sus detalles", async () => {
+    await openApp(driver);
 
     const card = await driver.wait(until.elementLocated(By.css("article")), 15_000);
     assert.match(await card.getText(), /Playa E2E/);
     assert.match(await card.getText(), /0,4\s*m/); // oleaje de esta hora
-    await card.click();
+    await card.findElement(By.css("h3")).click(); // en el nombre: la tarjeta también tiene el enlace "Cómo llegar"
 
     const detailsHeading = await driver.wait(
       until.elementLocated(By.xpath("//main//h2[normalize-space()='Playa E2E']")),
@@ -270,7 +300,7 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
   });
 
   it("permite registrarse, mantiene la sesión y volver a iniciar sesión", async () => {
-    await driver.get(clientUrl);
+    await openApp(driver);
     await driver.wait(until.elementLocated(By.css("header button")), 15_000);
     await driver.findElement(By.xpath("//header//button[normalize-space()='Crear cuenta']")).click();
 
@@ -317,5 +347,22 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     await loginPassword.sendKeys("password-e2e");
     await loginDialog.findElement(By.css("button[type='submit']")).click();
     await waitForGreeting(driver);
+  });
+
+  it("recuerda los planes elegidos al volver a la página sin cuenta", async () => {
+    const calmChip = By.xpath("//header//button[normalize-space()='Bañarme tranquilo']");
+    const isPressed = async () => (await driver.findElement(calmChip).getAttribute("aria-pressed")) === "true";
+
+    await openApp(driver);
+    await driver.wait(until.elementLocated(calmChip), 15_000).click();
+    await driver.wait(isPressed, 5_000);
+
+    // Al recargar, el plan sigue elegido (se guarda en localStorage)
+    await driver.navigate().refresh();
+    await driver.wait(until.elementLocated(calmChip), 15_000);
+    await driver.wait(isPressed, 5_000);
+
+    await driver.findElement(calmChip).click(); // lo deja como estaba
+    await driver.wait(async () => !(await isPressed()), 5_000);
   });
 });

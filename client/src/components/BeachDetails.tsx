@@ -1,12 +1,6 @@
+import { surfaceLabels } from "../labels";
 import { useBeaches } from "../store/beaches";
-import type { Surface, WaterQuality } from "../types";
-
-const surfaceLabels: Record<Surface, string> = {
-  SAND: "Arena",
-  PEBBLES: "Callaos",
-  ROCK: "Roca",
-  MIXED: "Mixta",
-};
+import type { WaterQuality } from "../types";
 
 const waterQualityLabels: Record<WaterQuality, string> = {
   EXCELLENT: "Excelente",

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AuthPage from "./pages/AuthPage";
 import BeachDetails from "./components/BeachDetails";
@@ -7,6 +7,7 @@ import Header from "./components/Header";
 import Mainpage from "./pages/Mainpage";
 import * as auth from "./auth";
 import { useBeaches } from "./store/beaches";
+import { usePreferences } from "./store/preferences";
 import type { Beach, Conditions } from "./types";
 
 vi.mock("./components/MapView", () => ({
@@ -62,6 +63,8 @@ afterEach(() => {
     loading: false,
     error: null,
   });
+  usePreferences.setState({ plans: [] });
+  localStorage.clear();
 });
 
 describe("client components", () => {
@@ -121,6 +124,63 @@ describe("client components", () => {
     expect(item("Oleaje")).toBe("Oleaje0,4m");
     expect(item("Viento")).toBe("Viento9km/h");
     expect(item("Agua")).toBe("Agua22°C");
+  });
+
+  it("shows the best beach first, explained, and the others below with a summary line", () => {
+    const rough = { ...beach, slug: "brava", name: "Playa Brava", current: { ...current, waveHeight: 2.5 } };
+    const calm = { ...beach, slug: "mansa", name: "Playa Mansa", current };
+    useBeaches.setState({ beaches: [rough, calm] });
+    render(<BeachRanking />);
+
+    // "Tu mejor opción": puntuación, etiqueta y todos los motivos
+    const best = screen.getByRole("region", { name: "Tu mejor opción" });
+    expect(within(best).getByRole("heading", { name: "Playa Mansa" })).toBeTruthy();
+    expect(best.textContent).toContain("100");
+    expect(best.textContent).toContain("Ideal hoy");
+    expect(within(best).getByText("Mar en calma (0,4 m)")).toBeTruthy();
+    expect(within(best).getByRole("link", { name: "Cómo llegar" }).getAttribute("href")).toContain("destination=28.1,-16.7");
+
+    // "Otras buenas opciones": el resto, con su primer aviso
+    const [, other] = screen.getAllByRole("article");
+    expect(other?.textContent).toContain("Playa Brava");
+    expect(other?.textContent).toContain("60");
+    expect(other?.textContent).toContain("Oleaje de 2,5 m");
+  });
+
+  it("turns a plan on and off from the header", () => {
+    render(<Header user={null} onSignIn={vi.fn()} onSignUp={vi.fn()} onSignOut={vi.fn()} />);
+    const calmChip = screen.getByRole("button", { name: "Bañarme tranquilo" });
+
+    expect(calmChip.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(calmChip);
+    expect(calmChip.getAttribute("aria-pressed")).toBe("true");
+    expect(usePreferences.getState().plans).toEqual(["calm"]);
+
+    fireEvent.click(calmChip);
+    expect(usePreferences.getState().plans).toEqual([]);
+  });
+
+  it("reorders the ranking with the chosen plans", () => {
+    // Sin planes, 0,8 m está dentro del límite por defecto (1 m) y empatan: orden por nombre.
+    // Con "Bañarme tranquilo" (límite 0,5 m), la de 0,8 m baja.
+    const gentle = { ...beach, slug: "a", name: "A Playa suave", current: { ...current, waveHeight: 0.8 } };
+    const flat = { ...beach, slug: "b", name: "B Playa plana", current: { ...current, waveHeight: 0.3 } };
+    useBeaches.setState({ beaches: [gentle, flat] });
+    render(<BeachRanking />);
+    const names = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+
+    expect(names()).toEqual(["A Playa suave", "B Playa plana"]);
+    act(() => usePreferences.getState().togglePlan("calm"));
+    expect(names()).toEqual(["B Playa plana", "A Playa suave"]);
+  });
+
+  it("explains an empty ranking when no beach meets a must-have", () => {
+    useBeaches.setState({ beaches: [{ ...beach, isAccessible: false }] });
+    usePreferences.setState({ plans: ["accessible"] });
+    render(<BeachRanking />);
+
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.getByText(/Ninguna playa cumple lo que buscas/)).toBeTruthy();
   });
 
   it("shows a dash when there are no conditions yet", () => {

@@ -1,28 +1,31 @@
-import { Thermometer, Waves, Wind } from "lucide-react";
+import { Thermometer, TriangleAlert, Waves, Wind } from "lucide-react";
 import { formatValue } from "../format";
+import BestOption from "./BestOption";
+import { preferencesFromPlans } from "../plans";
+import { rankBeaches, type Recommendation } from "../recommender";
 import { useBeaches } from "../store/beaches";
-import type { Beach, Conditions } from "../types";
+import { usePreferences } from "../store/preferences";
+import type { Conditions } from "../types";
 
-// Color del recuadro según la puntuación (sin puntuación hasta tener el recomendador)
-function scoreColor(score: number | null) {
-  if (score === null) return "bg-muted";
+// Color del recuadro según la puntuación
+function scoreColor(score: number) {
   if (score >= 75) return "bg-success";
   if (score >= 50) return "bg-warning";
   return "bg-danger";
 }
 
-// Características destacadas de la playa, para la línea bajo el nombre
-function highlights(beach: Beach) {
-  const tags = [
-    beach.blueFlag && "Bandera azul",
-    beach.hasLifeguard && "Socorrista",
-    beach.calmWater && "Agua tranquila",
-    beach.surfSpot && "Surf",
-    beach.isAccessible && "Accesible",
-    beach.nudism && "Nudista",
-    beach.hasBeachBar && "Chiringuito",
-  ].filter(Boolean);
-  return tags.slice(0, 3).join(" · ");
+// Línea bajo el nombre: el primer aviso si lo hay; si no, los dos primeros motivos
+function Summary({ recommendation }: { recommendation: Recommendation }) {
+  const [warning] = recommendation.warnings;
+  if (warning) {
+    return (
+      <p className="flex items-center gap-1 text-sm text-danger">
+        <TriangleAlert aria-hidden="true" className="shrink-0" size={14} />
+        {warning}
+      </p>
+    );
+  }
+  return <p className="text-sm text-muted">{recommendation.reasons.slice(0, 2).join(" · ")}</p>;
 }
 
 // Oleaje, viento y agua de esta hora ("–" si aún no hay datos)
@@ -59,23 +62,31 @@ export default function BeachRanking() {
   const select = useBeaches((s) => s.select);
   const hover = useBeaches((s) => s.hover);
 
-  const score = null; // llegará con el recomendador
+  // Se recalcula al cambiar los planes elegidos en la cabecera
+  const selectedPlans = usePreferences((s) => s.plans);
+  const selectedExtras = usePreferences((s) => s.extras);
+  const ranked = rankBeaches(beaches, preferencesFromPlans(selectedPlans, selectedExtras));
+
+  const [best, ...others] = ranked;
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground font-serif">
-          Ranking en Tenerife
-        </h2>
-        <p className="text-sm text-muted">
-          Las mejores opciones según las condiciones actuales
-        </p>
-      </div>
-
       {loading && <p className="text-muted">Cargando playas…</p>}
       {error && <p className="text-danger">{error}</p>}
+      {beaches.length > 0 && ranked.length === 0 && (
+        <p className="text-muted">Ninguna playa cumple lo que buscas. Prueba a quitar algún plan.</p>
+      )}
 
-      {beaches.map((beach) => (
+      {best && <BestOption ranked={best} />}
+
+      {others.length > 0 && (
+        <div className="flex items-baseline gap-3 pt-4">
+          <h2 className="font-serif text-2xl text-foreground">Otras buenas opciones</h2>
+          <span className="text-xs text-muted">{ranked.length} playas encajan</span>
+        </div>
+      )}
+
+      {others.map(({ beach, recommendation }) => (
         <article
           key={beach.slug}
           onClick={() => select(beach.slug)}
@@ -86,9 +97,10 @@ export default function BeachRanking() {
           }`}
         >
           <div
-            className={`${scoreColor(score)} text-white text-xl font-bold w-16 h-16 rounded-2xl flex items-center justify-center shrink-0`}
+            className={`${scoreColor(recommendation.score)} text-white text-xl font-bold font-mono w-16 h-16 rounded-2xl flex items-center justify-center shrink-0`}
+            title="Puntuación de 0 a 100"
           >
-            {score ?? "–"}
+            {recommendation.score}
           </div>
 
           {/* En móvil, las condiciones van debajo del nombre; desde sm, a la derecha */}
@@ -96,7 +108,7 @@ export default function BeachRanking() {
             <div className="min-w-0">
               <h3 className="font-bold text-foreground text-lg">{beach.name}</h3>
               <p className="text-sm text-muted">{beach.municipality}</p>
-              <p className="text-sm text-muted">{highlights(beach)}</p>
+              <Summary recommendation={recommendation} />
             </div>
             <ConditionsSummary current={beach.current} />
           </div>

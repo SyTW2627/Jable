@@ -1,5 +1,7 @@
-import { Accessibility, Baby, Droplet, LogOut, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Baby, Droplet, LogOut, Waves, X, type LucideIcon } from "lucide-react";
 import type { AuthUser } from "../auth";
+import { plans, type PlanId } from "../plans";
+import { usePreferences } from "../store/preferences";
 
 interface HeaderProps {
   user: AuthUser | null;
@@ -8,13 +10,13 @@ interface HeaderProps {
   onSignOut: () => void;
 }
 
-// Planes del recomendador (todavía sin efecto: llegarán con el store de preferencias)
-const plans: { label: string; Icon: LucideIcon }[] = [
-  { label: "Bañarme tranquilo", Icon: Droplet },
-  { label: "Surf o bodyboard", Icon: Waves },
-  { label: "Ir con niños", Icon: Baby },
-  { label: "Accesible", Icon: Accessibility },
-];
+// Icono de cada plan (los planes en sí están en plans.ts)
+const planIcons: Record<PlanId, LucideIcon> = {
+  calm: Droplet,
+  surf: Waves,
+  kids: Baby,
+  accessible: Accessibility,
+};
 
 // "sábado, 21 de noviembre" (la mayúscula inicial la pone CSS con first-letter)
 function today() {
@@ -32,6 +34,9 @@ function initials(name: string) {
 }
 
 export default function Header({ user, onSignIn, onSignUp, onSignOut }: HeaderProps) {
+  const selectedPlans = usePreferences((s) => s.plans);
+  const togglePlan = usePreferences((s) => s.togglePlan);
+
   return (
     <header className="bg-jable-gradient text-white">
       {/* Barra superior: marca y sesión */}
@@ -71,17 +76,28 @@ export default function Header({ user, onSignIn, onSignUp, onSignOut }: HeaderPr
         <p className="mt-2 text-white/80 first-letter:uppercase">{today()}</p>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          {plans.map(({ label, Icon }) => (
-            <button
-              key={label}
-              aria-pressed={false}
-              className="flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-sm font-medium transition hover:bg-white/10"
-              type="button"
-            >
-              <Icon aria-hidden="true" size={16} />
-              {label}
-            </button>
-          ))}
+          {plans.map(({ id, label, description }) => {
+            const Icon = planIcons[id];
+            const active = selectedPlans.includes(id);
+            return (
+              <button
+                key={id}
+                aria-pressed={active}
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                  active
+                    ? "border-surface bg-surface text-primary-dark hover:bg-ocean"
+                    : "border-white/25 hover:bg-white/10"
+                }`}
+                onClick={() => togglePlan(id)}
+                title={description}
+                type="button"
+              >
+                <Icon aria-hidden="true" size={16} />
+                {label}
+                {active && <X aria-hidden="true" size={14} />}
+              </button>
+            );
+          })}
         </div>
       </div>
     </header>

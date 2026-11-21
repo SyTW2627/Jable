@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import Mainpage from './pages/Mainpage';
 import AuthPage from './pages/AuthPage';
+import Welcome from './pages/Welcome';
 import { getCurrentUser, signOut, type AuthUser } from './auth';
+import { usePreferences } from './store/preferences';
 
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authMode, setAuthMode] = useState<"signin" | "signup" | null>(null);
+  const onboarded = usePreferences((s) => s.onboarded);
 
   useEffect(() => {
     getCurrentUser()
@@ -17,6 +20,9 @@ function App() {
     await signOut().catch(() => undefined);
     setUser(null);
   }
+
+  // Primera visita en este navegador: bienvenida con los planes
+  if (!onboarded) return <Welcome />;
 
   return (
     <>

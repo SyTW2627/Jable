@@ -37,6 +37,24 @@
   background-image: linear-gradient(110deg, #004254 0%, #005765 55%, #007279 100%);
 }
 
+/* Fondo de olas (WavesBackground): las líneas van y vienen despacio.
+   Quien pide menos movimiento en su sistema las ve quietas. */
+@keyframes olas {
+  to {
+    transform: translateX(-300px);
+  }
+}
+
+.olas {
+  animation: olas 12s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .olas {
+    animation: none;
+  }
+}
+
 /* Configuración global de Jable */
 
 :root {
