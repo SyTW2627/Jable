@@ -23,7 +23,8 @@ function Mainpage({ user, onSignIn, onSignUp, onSignOut }: MainpageProps) {
     <div className="min-h-screen bg-background">
       <Header user={user} onSignIn={onSignIn} onSignUp={onSignUp} onSignOut={onSignOut} />
 
-      <main className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5 p-5">
+      {/* Mismo ancho máximo y margen que la cabecera, para que todo quede alineado */}
+      <main className="mx-auto grid max-w-[1400px] grid-cols-1 gap-5 px-5 py-6 md:px-10 lg:grid-cols-[0.9fr_1.1fr]">
 
         {/* Ranking de playas */}
         <section>
