@@ -302,6 +302,11 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
   it("permite recorrer el listado de playas y abrir sus detalles", async () => {
     await openApp(driver);
 
+    // En el mapa, la primera del ranking es un marcador "ideal" con su número, y hay leyenda
+    const marker = await driver.wait(until.elementLocated(By.css(".leaflet-marker-icon.marcador--ideal")), 15_000);
+    assert.equal(await marker.getText(), "1");
+    assert.match(await driver.findElement(By.css("[aria-label='Leyenda del mapa']")).getText(), /Ideal/);
+
     const card = await driver.wait(until.elementLocated(By.css("article")), 15_000);
     assert.match(await card.getText(), /Playa E2E/);
     assert.match(await card.getText(), /0,4\s*m/); // oleaje de esta hora
