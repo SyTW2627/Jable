@@ -112,10 +112,12 @@ Comandos útiles:
 ### Base de datos y Prisma
 Todos los comandos se ejecutan desde `server/`.
 
-- Después de un `git pull` con cambios en `prisma/`:
+- Después de un `git pull` con cambios en `prisma/` (lo explica también el
+  [README del servidor](server/README.md#después-de-un-git-pull)):
   ```bash
   npx prisma migrate dev   # aplica las migraciones nuevas
   npx prisma generate      # regenera el cliente con los tipos nuevos
+  npx prisma db seed       # si cambió prisma/data/ (playas, fotos…)
   ```
 - Si cambias `schema.prisma`, crea una migración y súbela en el mismo commit que el schema:
   ```bash

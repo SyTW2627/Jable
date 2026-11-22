@@ -3,6 +3,23 @@
 API REST con Express y TypeScript. Cómo instalar y arrancar el proyecto está en el
 [README principal](../README.md).
 
+## Después de un `git pull`
+Si alguien ha subido cambios del servidor, ejecuta esto desde `server/` antes de `npm run dev`.
+Cada paso es seguro aunque no haya nada nuevo:
+
+```bash
+cd server
+npm install                 # dependencias nuevas (si cambió package.json)
+npx prisma migrate dev      # aplica las migraciones nuevas a tu base de datos
+npx prisma generate         # regenera el cliente de Prisma (migrate dev no lo hace en Prisma 7)
+npx prisma db seed          # recarga las playas si cambió prisma/data/ (características, fotos…)
+npm run conditions:refresh  # opcional: rellena ya las condiciones del mar sin esperar al cron
+```
+
+Compara también tu `.env` con `.env.example`: si hay una variable nueva, añádela.
+Si `migrate dev` pide borrar la base de datos (*reset*), es que tu base local tiene cambios
+que no están en las migraciones: en local se puede aceptar y después ejecutar `db seed`.
+
 ## Variables de entorno
 Copia `.env.example` como `.env`. El `.env` no se sube.
 
