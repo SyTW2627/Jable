@@ -105,15 +105,46 @@ button {
 
 /* Marcadores del mapa (divIcon de Leaflet) */
 
-/* Punto de cada playa */
-.marcador {
+/* Punto de cada playa. Con .leaflet-marker-icon delante para ganar a leaflet.css,
+   que se carga después (display: block no dejaría centrar el número) */
+.leaflet-marker-icon.marcador {
   box-sizing: border-box; /* el borde no suma al iconSize, así queda centrado */
-  background: var(--color-primary);
-  border: 2px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.marcador--activo {
+/* Lo adecuada que es la playa se distingue por el relleno, no solo por el color
+   (sólido, claro, hueco, apagado), para quien no distingue bien los colores */
+.leaflet-marker-icon.marcador--ideal {
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  color: var(--color-surface);
+}
+
+.leaflet-marker-icon.marcador--good {
+  background: var(--color-ocean);
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.leaflet-marker-icon.marcador--fair {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.leaflet-marker-icon.marcador--out {
+  background: var(--color-muted);
+  border: 2px solid var(--color-surface);
+  opacity: 0.45;
+}
+
+.leaflet-marker-icon.marcador--activo {
   box-shadow: 0 0 0 6px rgb(0 87 101 / 0.25);
 }
 
@@ -123,14 +154,48 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
   border-radius: 50%;
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 5px rgb(0 87 101 / 0.25);
 }
+
+/* El grupo toma el relleno de la mejor playa que contiene (grupo--ideal = el de arriba) */
+.leaflet-marker-icon.grupo--good {
+  background: var(--color-ocean);
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.leaflet-marker-icon.grupo--fair {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.leaflet-marker-icon.grupo--out {
+  background: var(--color-muted);
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+/* Muestras de la leyenda del mapa: mismos rellenos que los marcadores */
+.leyenda {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.leyenda--ideal { background: var(--color-primary); }
+.leyenda--good { background: var(--color-ocean); border: 2px solid var(--color-primary); }
+.leyenda--fair { background: var(--color-surface); border: 2px solid var(--color-primary); }
+.leyenda--out { background: var(--color-muted); opacity: 0.45; }
 
 /* Marcador o grupo de la playa bajo el ratón en el listado.
    Sin scale ni transform: Leaflet coloca los marcadores con transform y
@@ -142,5 +207,7 @@ button {
 
 .leaflet-marker-icon.resaltado {
   background: var(--color-coral);
+  color: var(--color-surface);
+  opacity: 1;
   box-shadow: 0 0 0 6px rgb(240 124 79 / 0.4), 0 0 0 12px rgb(240 124 79 / 0.15);
 }

@@ -1,109 +1,72 @@
-# React + TypeScript + Vite
+# Cliente de Jable
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite + Tailwind 4. Cómo instalar y arrancar todo el proyecto está en el
+[README principal](../README.md). Para que la página tenga datos, el servidor tiene que estar
+arrancado (ver el [README del servidor](../server/README.md)).
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## Pruebas unitarias y cobertura (Ubuntu/Linux)
-
-Desde la raíz del repositorio, instala las dependencias y ejecuta los tests:
+## Después de un `git pull`
+Si alguien ha subido cambios del cliente, ejecuta esto desde `client/` antes de `npm run dev`:
 
 ```bash
 cd client
-npm ci
-npm test
+npm install   # dependencias nuevas (si cambió package.json)
 ```
 
-Para generar la cobertura:
+Compara también tu `.env` con `.env.example`: si hay una variable nueva, añádela.
+Si el pull trae cambios del servidor, sigue también los pasos de su README
+(migraciones, `prisma generate` y `db seed`).
 
-```bash
-npm run test:coverage
-```
+## Variables de entorno
+Copia `.env.example` como `.env`. El `.env` no se sube.
 
-El informe HTML queda en `client/coverage/index.html` (también se generan los
-informes LCOV en `client/coverage/lcov.info`). No hace falta arrancar el servidor
-ni PostgreSQL: las peticiones de red usadas por los tests se simulan.
+| Variable | Para qué sirve |
+| --- | --- |
+| `VITE_CARTO_KEY` | Clave gratuita de CARTO para el mapa base. Sin ella el mapa sale con "API key required". Se pasa por privado |
+| `VITE_API_URL` | URL del servidor (`http://localhost:3000` si no se pone) |
 
-### Última ejecución
+Vite incrusta estas variables al compilar: si cambias el `.env`, reinicia `npm run dev`.
 
-| Resultado | Valor |
-| --- | ---: |
-| Tests superados | 20/20 |
-| Cobertura de sentencias | 71,42 % |
-| Cobertura de ramas | 76,23 % |
-| Cobertura de funciones | 75,40 % |
-| Cobertura de líneas | 72,58 % |
+## Comandos
 
-El cálculo incluye el código de `src`, excepto `src/types.ts` y los propios
-archivos de test. `src/components/MapView.tsx` y `src/main.tsx` no se cubren:
-el mapa depende de Leaflet y el punto de entrada solo monta la aplicación.
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Arranca la web en http://localhost:5173 |
+| `npm test` | Tests unitarios y de componentes (Vitest + Testing Library, sin servidor ni base de datos) |
+| `npm run test:coverage` | Lo mismo con cobertura (informe en `coverage/index.html` y `coverage/lcov.info`) |
+| `npm run lint` | ESLint |
+| `npm run build` | Comprueba los tipos y compila a `dist/` |
 
-## React Compiler
+Los tests E2E con Selenium se ejecutan desde la raíz (`npm run test:e2e`), ver el README principal.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estructura
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+├── App.tsx            bienvenida la primera vez; después, las rutas (/ y /playas/:slug)
+├── main.tsx           monta la app dentro de BrowserRouter
+├── pages/             Mainpage, BeachPage (ficha), Welcome (bienvenida), AuthPage (login)
+├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto…
+├── store/             Zustand: beaches (playas de la API) y preferences (planes, en localStorage)
+├── recommender.ts     puntuación de cada playa (lógica pura, con tests)
+├── plans.ts           planes ("Bañarme tranquilo"…) e imprescindibles → preferencias
+├── forecast.ts        hora de Canarias, mejor franja del día y próximos días
+├── format.ts          números con coma decimal ("0,4")
+├── labels.ts          textos de puntuaciones, superficies y características
+└── tenerife-outline.ts  silueta de la isla (generada, no editar a mano)
 ```
+
+- Colores, fuentes y radios están en `@theme` dentro de `src/index.css` (Tailwind 4 no usa
+  `tailwind.config.js`). No se escriben colores a mano en los componentes.
+- `tenerife-outline.ts` se genera con `node scripts/tenerife-outline.mjs` a partir de
+  OpenStreetMap. Solo hace falta volver a ejecutarlo si se quiere cambiar el detalle de la silueta.
+- `public/photos/` guarda las fotos que no se pueden enlazar desde Wikimedia Commons
+  (con licencia libre y su crédito en el JSON de playas del servidor).
+
+## Tests
+
+- Los componentes que tienen enlaces (`react-router`) se montan en los tests con `MemoryRouter`.
+- Los stores de Zustand son globales: cada archivo de test los reinicia en `afterEach`
+  (y limpia `localStorage`).
+- El mapa (`MapView`) se simula en los tests porque Leaflet necesita un navegador real;
+  lo prueban los E2E.
+- Si cambias un texto visible, actualiza en el mismo commit los tests que lo buscan.

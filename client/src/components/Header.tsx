@@ -2,6 +2,7 @@ import { Accessibility, Baby, Droplet, LogOut, Waves, X, type LucideIcon } from 
 import { Link } from "react-router";
 import type { AuthUser } from "../auth";
 import { plans, type PlanId } from "../plans";
+import WavesBackground from "./WavesBackground";
 import { usePreferences } from "../store/preferences";
 
 interface HeaderProps {
@@ -40,9 +41,12 @@ export default function Header({ user, onSignIn, onSignUp, onSignOut, compact = 
   const togglePlan = usePreferences((s) => s.togglePlan);
 
   return (
-    <header className="bg-jable-gradient text-white">
+    // relative + overflow-hidden: el fondo de olas se coloca detrás y no se sale de la cabecera
+    <header className="relative overflow-hidden bg-jable-gradient text-white">
+      <WavesBackground />
       {/* Barra superior: marca (vuelve al inicio) y sesión */}
-      <nav className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-4 md:px-10">
+      {/* relative: así el contenido queda por encima de las olas */}
+      <nav className="relative mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-4 md:px-10">
         <Link className="text-lg font-bold tracking-[0.3em] text-ocean" to="/">JABLE</Link>
 
         {user ? (
@@ -74,7 +78,7 @@ export default function Header({ user, onSignIn, onSignUp, onSignOut, compact = 
 
       {/* Titular, fecha y planes (no en la ficha, que tiene su propio título) */}
       {!compact && (
-        <div className="mx-auto max-w-[1400px] px-5 pb-7 pt-3 md:px-10">
+        <div className="relative mx-auto max-w-[1400px] px-5 pb-7 pt-3 md:px-10">
           <h1 className="font-serif text-4xl md:text-5xl">¿A qué playa voy hoy?</h1>
           <p className="mt-2 text-white/80 first-letter:uppercase">{today()}</p>
 

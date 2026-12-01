@@ -25,7 +25,8 @@ export default function WavesBackground() {
     <svg
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full text-white"
-      preserveAspectRatio="none"
+      // slice: escala sin deformar y recorta lo que sobra (en una cabecera baja se ven solo una o dos ondas)
+      preserveAspectRatio="xMidYMid slice"
       viewBox={`0 0 1200 ${HEIGHT}`}
     >
       <g className="olas">
