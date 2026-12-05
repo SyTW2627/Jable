@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import { beachesRouter } from "./routes/beaches.js";
 import { authRouter } from "./routes/auth.js";
 import { preferencesRouter } from "./routes/preferences.js";
+import { favoritesRouter } from "./routes/favorites.js";
 
 
 export const app = express();
@@ -22,3 +23,5 @@ app.use("/beaches", beachesRouter);
 app.use("/auth", authRouter);
 
 app.use("/preferences", preferencesRouter);
+
+app.use("/favorites", favoritesRouter);

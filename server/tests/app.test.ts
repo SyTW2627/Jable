@@ -20,6 +20,11 @@ const mocks = vi.hoisted(() => ({
     preferences: {
       upsert: vi.fn(),
     },
+    favorite: {
+      findMany: vi.fn(),
+      upsert: vi.fn(),
+      deleteMany: vi.fn(),
+    },
   },
 }));
 
@@ -263,7 +268,7 @@ describe("authentication routes", () => {
     expect(current.body).toEqual(publicUser);
     expect(mocks.prisma.user.findUnique).toHaveBeenCalledWith({
       where: { id: 1 },
-      select: { id: true, email: true, name: true, role: true },
+      select: { id: true, email: true, name: true, role: true, createdAt: true },
     });
   });
 
@@ -314,6 +319,9 @@ describe("preference routes", () => {
       wantsNudism: true,
       wantsBlueFlag: false,
       wantsBeachBar: true,
+      needsParking: true,
+      needsDogs: false,
+      plans: ["calm", "kids"],
     };
     mocks.prisma.preferences.upsert.mockResolvedValue(patch);
 
@@ -339,6 +347,9 @@ describe("preference routes", () => {
     [{ wantsSurf: 1 }, "wantsSurf"],
     [{ preferredSurface: "WOOD" }, "preferredSurface"],
     [{ unexpected: true }, "unexpected"],
+    [{ plans: "calm" }, "plans"],                // no es una lista
+    [{ plans: ["calm", "snorkel"] }, "plans"],   // plan desconocido
+    [{ plans: ["surf", "surf"] }, "plans"],      // repetido
   ])("rejects invalid preference values without writing", async (patch, field) => {
     const { response, body } = await request("/preferences", {
       method: "PATCH",
@@ -349,5 +360,61 @@ describe("preference routes", () => {
     expect(response.status).toBe(400);
     expect(body).toEqual({ error: `Valor no válido para ${field}` });
     expect(mocks.prisma.preferences.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("favorite routes", () => {
+  const json = { "Content-Type": "application/json", Cookie: "" };
+  const withSession = () => ({ ...json, Cookie: authCookie() });
+
+  it("requires a session", async () => {
+    const { response } = await request("/favorites");
+    expect(response.status).toBe(401);
+    expect(mocks.prisma.favorite.findMany).not.toHaveBeenCalled();
+  });
+
+  it("lists the user's favorite beaches by slug, newest first", async () => {
+    mocks.prisma.favorite.findMany.mockResolvedValue([{ beach: { slug: "el-duque" } }, { beach: { slug: "benijo" } }]);
+
+    const { response, body } = await request("/favorites", { headers: withSession() });
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual(["el-duque", "benijo"]);
+    expect(mocks.prisma.favorite.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { userId: 1 },
+      orderBy: { createdAt: "desc" },
+    }));
+  });
+
+  it("saves a favorite without duplicating it", async () => {
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 7 });
+
+    const { response } = await request("/favorites/el-duque", { method: "PUT", headers: withSession() });
+
+    expect(response.status).toBe(204);
+    expect(mocks.prisma.favorite.upsert).toHaveBeenCalledWith({
+      where: { userId_beachId: { userId: 1, beachId: 7 } },
+      update: {},
+      create: { userId: 1, beachId: 7 },
+    });
+  });
+
+  it("removes a favorite", async () => {
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 7 });
+
+    const { response } = await request("/favorites/el-duque", { method: "DELETE", headers: withSession() });
+
+    expect(response.status).toBe(204);
+    expect(mocks.prisma.favorite.deleteMany).toHaveBeenCalledWith({ where: { userId: 1, beachId: 7 } });
+  });
+
+  it("returns 404 for a beach that does not exist", async () => {
+    const saved = await request("/favorites/no-existe", { method: "PUT", headers: withSession() });
+    const removed = await request("/favorites/no-existe", { method: "DELETE", headers: withSession() });
+
+    expect(saved.response.status).toBe(404);
+    expect(removed.response.status).toBe(404);
+    expect(mocks.prisma.favorite.upsert).not.toHaveBeenCalled();
+    expect(mocks.prisma.favorite.deleteMany).not.toHaveBeenCalled();
   });
 });

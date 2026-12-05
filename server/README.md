@@ -135,7 +135,8 @@ Cada hora de condiciones tiene esta forma (cualquier valor puede ser `null` si l
 | `POST /auth/logout` | No | — | `204` y borra la cookie |
 | `GET /auth/me` | Sí | — | `200` con el usuario. `401` si no hay sesión |
 
-El usuario se devuelve como `{ id, email, name, role }`, con `role` igual a `"USER"` o `"ADMIN"`.
+El usuario se devuelve como `{ id, email, name, role, createdAt }`, con `role` igual a `"USER"` o `"ADMIN"`
+y `createdAt` la fecha de alta (ISO 8601).
 El registro no inicia sesión: después hay que llamar a `/auth/login`.
 
 ### Preferencias del usuario
@@ -151,9 +152,21 @@ El registro no inicia sesión: después hay que llamar a `/auth/login`.
 | `maxWindSpeed` | número ≥ 0 (km/h) o `null` | `null` |
 | `minWaterTemperature` | número ≥ 0 (°C) o `null` | `null` |
 | `preferredSurface` | `"SAND"`, `"PEBBLES"`, `"ROCK"`, `"MIXED"` o `null` | `null` (cualquiera) |
-| `wantsCalmWater`, `wantsSurf`, `needsAccessible`, `needsLifeguard`, `wantsNudism`, `wantsBlueFlag`, `wantsBeachBar` | `true` / `false` | `false` |
+| `wantsCalmWater`, `wantsSurf`, `needsAccessible`, `needsLifeguard`, `wantsNudism`, `wantsBlueFlag`, `wantsBeachBar`, `needsParking`, `needsDogs` | `true` / `false` | `false` |
+| `plans` | Lista de planes sin repetir: `"calm"`, `"surf"`, `"kids"`, `"accessible"` | `[]` |
 
 Ejemplo: `PATCH /preferences` con `{ "wantsSurf": true, "maxWaveHeight": 2 }` cambia solo esos dos campos.
+
+Con sesión, el cliente usa estas preferencias (en cualquier dispositivo); sin sesión, las guarda en el
+navegador. Al registrarse, sube las del navegador a la cuenta nueva.
+
+### Favoritas
+
+| Método y ruta | Sesión | Respuesta |
+| --- | --- | --- |
+| `GET /favorites` | Sí | `200` con los slugs de las playas favoritas, de la más reciente a la más antigua |
+| `PUT /favorites/:slug` | Sí | `204`. Guardarla dos veces no da error ni la duplica. `404` si la playa no existe |
+| `DELETE /favorites/:slug` | Sí | `204` (aunque no fuera favorita). `404` si la playa no existe |
 
 ### Otros
 
