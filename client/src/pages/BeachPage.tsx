@@ -3,16 +3,17 @@ import { ChevronLeft, Cloud, Navigation, Sun, Thermometer, Waves, Wind, type Luc
 import { Link, useParams } from "react-router";
 import type { AuthUser } from "../auth";
 import BeachPhoto from "../components/BeachPhoto";
+import FavoriteButton from "../components/FavoriteButton";
 import { RecommendationPills } from "../components/BestOption";
 import Header from "../components/Header";
 import WaveChart from "../components/WaveChart";
 import { formatValue } from "../format";
 import { bestWindow, compass, currentHour, hoursOfDay, localTime, nextDays, uvLevel } from "../forecast";
 import { beachFeatures, scoreLabel } from "../labels";
-import { plans, preferencesFromPlans } from "../plans";
+import { plans } from "../plans";
 import { score } from "../recommender";
 import { fetchConditions, useBeaches } from "../store/beaches";
-import { usePreferences } from "../store/preferences";
+import { useCurrentPreferences, useEffectivePreferences } from "../store/preferences";
 import type { Conditions } from "../types";
 
 interface BeachPageProps {
@@ -57,8 +58,8 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
   const beaches = useBeaches((s) => s.beaches);
   const loadingBeaches = useBeaches((s) => s.loading);
   const fetchBeaches = useBeaches((s) => s.fetchBeaches);
-  const chosenPlans = usePreferences((s) => s.plans);
-  const chosenExtras = usePreferences((s) => s.extras);
+  const chosenPlans = useCurrentPreferences().plans;
+  const preferences = useEffectivePreferences(); // las de la cuenta si hay sesión
 
   // Resultado de pedir las horas, con la playa a la que pertenece (hours: null = error).
   // Si la URL cambia a otra playa, el resultado anterior deja de valer sin tener que borrarlo.
@@ -96,7 +97,6 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
   }
 
   const now = new Date();
-  const preferences = preferencesFromPlans(chosenPlans, chosenExtras);
   const current = currentHour(hours, now) ?? beach.current;
   const recommendation = score(beach, preferences, current);
   const window = bestWindow(hours, beach, preferences, now);
@@ -135,15 +135,18 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
               </div>
             </div>
             <RecommendationPills recommendation={recommendation} />
-            <a
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-white transition hover:bg-primary-dark"
-              href={directions}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <Navigation aria-hidden="true" size={16} />
-              Cómo llegar
-            </a>
+            <div className="flex flex-wrap gap-3">
+              <a
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-white transition hover:bg-primary-dark"
+                href={directions}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <Navigation aria-hidden="true" size={16} />
+                Cómo llegar
+              </a>
+              <FavoriteButton slug={beach.slug} variant="full" />
+            </div>
           </div>
         </section>
 

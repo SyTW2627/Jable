@@ -5,7 +5,7 @@ import BeachPhoto from "./components/BeachPhoto";
 import WaveChart from "./components/WaveChart";
 import BeachPage from "./pages/BeachPage";
 import { useBeaches } from "./store/beaches";
-import { usePreferences } from "./store/preferences";
+import { emptyPreferences, usePreferences } from "./store/preferences";
 import type { Beach, Conditions } from "./types";
 
 const beach: Beach = {
@@ -41,7 +41,7 @@ function renderPage(slug = "playa-ejemplo") {
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-11-21T12:30:00Z"), toFake: ["Date"] });
   useBeaches.setState({ beaches: [beach], loading: false, error: null });
-  usePreferences.setState({ plans: ["calm"], extras: [], onboarded: true });
+  usePreferences.setState({ guest: { ...emptyPreferences, plans: ["calm"] }, account: null, onboarded: true });
 });
 
 afterEach(() => {

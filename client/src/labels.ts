@@ -48,3 +48,13 @@ export function beachFeatures(beach: Beach) {
     { label: "Perros", value: yesNo(beach.allowsDogs), Icon: Dog },
   ];
 }
+
+// Iniciales para el avatar: "Ana López" → "AL"
+export function initials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}
