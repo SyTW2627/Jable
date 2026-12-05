@@ -29,15 +29,17 @@ export const defaultPreferences: Preferences = {
   wantsNudism: false,
   wantsBlueFlag: false,
   wantsBeachBar: false,
+  needsParking: false,
+  needsDogs: false,
 };
 
 // Puntos de cada parte (suman 100)
 const POINTS = { waves: 40, wind: 25, water: 15, features: 20 };
 
 // Límites si el usuario no ha puesto uno
-const DEFAULT_MAX_WAVES = 1;  // m
-const DEFAULT_MAX_WIND = 20;  // km/h
-const DEFAULT_MIN_WATER = 19; // °C
+export const DEFAULT_MAX_WAVES = 1;  // m
+export const DEFAULT_MAX_WIND = 20;  // km/h
+export const DEFAULT_MIN_WATER = 19; // °C
 
 // Cuánto hay que pasarse del límite para quedarse sin puntos
 const WAVES_MARGIN = 1.5; // m
@@ -159,6 +161,8 @@ function wishes(beach: Beach, preferences: Preferences): Check[] {
   const checks: Check[] = [];
   if (preferences.needsLifeguard) checks.push(feature(beach.hasLifeguard, "socorrista"));
   if (preferences.needsAccessible) checks.push(feature(beach.isAccessible, "acceso adaptado"));
+  if (preferences.needsParking) checks.push(feature(beach.hasParking, "aparcamiento"));
+  if (preferences.needsDogs) checks.push(feature(beach.allowsDogs, "perros admitidos"));
   if (preferences.wantsCalmWater) checks.push(feature(beach.calmWater, "agua tranquila"));
   if (preferences.wantsSurf) checks.push(feature(beach.surfSpot, "zona de surf"));
   if (preferences.wantsNudism) checks.push(feature(beach.nudism, "nudismo"));
@@ -203,7 +207,9 @@ function addFeatures(tally: Tally, beach: Beach, preferences: Preferences) {
 function isExcluded(beach: Beach, preferences: Preferences) {
   return (
     (preferences.needsLifeguard && beach.hasLifeguard === false) ||
-    (preferences.needsAccessible && beach.isAccessible === false)
+    (preferences.needsAccessible && beach.isAccessible === false) ||
+    (preferences.needsParking && beach.hasParking === false) ||
+    (preferences.needsDogs && beach.allowsDogs === false)
   );
 }
 
