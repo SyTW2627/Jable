@@ -198,6 +198,12 @@ Secrets and variables → Actions** del repositorio, configura:
 Los análisis en PRs de forks se omiten porque GitHub no expone secretos a esos
 workflows.
 
+> **Estado actual:** el proyecto de SonarCloud pertenece a la organización de la
+> asignatura y tiene activado el *Automatic Analysis*, que no podemos desactivar
+> sin permisos de administración (solicitados al profesor). Mientras tanto, el
+> análisis desde el CI falla y el job lleva `continue-on-error: true` para no poner
+> el CI en rojo. SonarCloud analiza automáticamente la rama `main`.
+
 ### Ramas
 - `main`: solo versiones entregadas. Se actualiza desde `dev` al cerrar cada
   iteración. No se hace push directo.

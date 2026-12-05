@@ -101,6 +101,7 @@ jobs:
     name: Análisis SonarCloud
     needs: [server, client, e2e]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    continue-on-error: true # no bloquear el ci si falla sonarcloud mientras faltan permisos
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
