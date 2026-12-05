@@ -1,8 +1,9 @@
 // Recomendador v1: puntúa cada playa de 0 a 100 según las preferencias y las condiciones de esta hora.
-// La especificación está en recommender.test.ts (TDD: los tests se escribieron antes que este código).
-import { formatValue } from "./format";
+// La especificación está en tests/recommender.test.ts (TDD: los tests se escribieron antes que este código).
+import { formatValue, timeAgo } from "./format";
 import { surfaceLabels } from "./labels";
-import type { Beach, Conditions, Preferences } from "./types";
+import { reportLabel } from "./reports";
+import type { Beach, Conditions, Preferences, ReportSummary, ReportType } from "./types";
 
 export interface Recommendation {
   score: number;      // 0–100
@@ -203,6 +204,38 @@ function addFeatures(tally: Tally, beach: Beach, preferences: Preferences) {
   }
 }
 
+// Puntos que resta cada reporte vigente (las medusas, 10 por nivel). Los que no están, no restan
+const REPORT_PENALTY: Partial<Record<ReportType, number>> = {
+  RED_FLAG: 40,
+  STRONG_CURRENT: 20,
+  YELLOW_FLAG: 15,
+  JELLYFISH: 10,
+  ROUGH_SEA: 10,
+  DIRTY: 10,
+  CROWDED: 5,
+  PARKING_FULL: 5,
+};
+const GOOD_REPORTS: ReportType[] = ["GREEN_FLAG", "ALL_GOOD"]; // suman un motivo, no puntos
+
+// Lo que cuenta la gente en la orilla corrige lo que dicen los datos del mar (resolución de ~5 km).
+// Cada tipo cuenta una vez: el reporte más reciente (llegan ordenados del más nuevo al más antiguo)
+function addReports(tally: Tally, reports: ReportSummary[], now: Date) {
+  const seen = new Set<ReportType>();
+  for (const report of reports) {
+    if (seen.has(report.type)) continue;
+    seen.add(report.type);
+
+    const text = `${reportLabel(report.type, report.level)}, ${timeAgo(report.createdAt, now)}`;
+    const penalty = REPORT_PENALTY[report.type];
+    if (penalty) {
+      tally.points -= report.type === "JELLYFISH" ? penalty * (report.level ?? 1) : penalty;
+      tally.warnings.push(text);
+    } else if (GOOD_REPORTS.includes(report.type)) {
+      tally.reasons.push(text);
+    }
+  }
+}
+
 // Solo excluye si sabemos que NO lo cumple (null = no lo sabemos: se queda con un aviso)
 function isExcluded(beach: Beach, preferences: Preferences) {
   return (
@@ -213,7 +246,12 @@ function isExcluded(beach: Beach, preferences: Preferences) {
   );
 }
 
-export function score(beach: Beach, preferences: Preferences, conditions: Conditions | null): Recommendation {
+export function score(
+  beach: Beach,
+  preferences: Preferences,
+  conditions: Conditions | null,
+  now = new Date(),
+): Recommendation {
   const tally: Tally = { points: 0, reasons: [], warnings: [] };
 
   if (conditions) {
@@ -229,9 +267,10 @@ export function score(beach: Beach, preferences: Preferences, conditions: Condit
   }
 
   addFeatures(tally, beach, preferences);
+  addReports(tally, beach.reports ?? [], now);
 
   return {
-    score: Math.round(tally.points),
+    score: Math.max(0, Math.round(tally.points)),
     reasons: tally.reasons,
     warnings: tally.warnings,
     excluded: isExcluded(beach, preferences),
@@ -240,9 +279,9 @@ export function score(beach: Beach, preferences: Preferences, conditions: Condit
 
 // Ranking: puntúa cada playa con sus condiciones de esta hora, quita las excluidas
 // y ordena de mayor a menor (a igual puntuación, por nombre)
-export function rankBeaches(beaches: Beach[], preferences: Preferences): RankedBeach[] {
+export function rankBeaches(beaches: Beach[], preferences: Preferences, now = new Date()): RankedBeach[] {
   return beaches
-    .map((beach) => ({ beach, recommendation: score(beach, preferences, beach.current) }))
+    .map((beach) => ({ beach, recommendation: score(beach, preferences, beach.current, now) }))
     .filter(({ recommendation }) => !recommendation.excluded)
     .sort((a, b) =>
       b.recommendation.score - a.recommendation.score || a.beach.name.localeCompare(b.beach.name, "es"),
