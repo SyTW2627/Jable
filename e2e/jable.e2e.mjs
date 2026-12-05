@@ -251,11 +251,16 @@ async function waitForGreeting(webDriver) {
   );
 }
 
+// Espera máxima a que cargue una página. La primera carga es lenta: Vite acaba de arrancar y prepara
+// todas las dependencias (en local, ~10 s; en GitHub Actions, a veces más de 15 s, lo que hacía
+// fallar el primer test de vez en cuando). La espera termina en cuanto aparece el elemento.
+const PAGE_LOAD_TIMEOUT = 60_000;
+
 // Abre la página principal. Cada test usa un Chrome nuevo (localStorage vacío),
 // así que primero aparece la bienvenida: se salta con "Ver todas sin filtrar".
 async function openApp(webDriver) {
   await webDriver.get(clientUrl);
-  const heading = await webDriver.wait(until.elementLocated(By.css("h1")), 15_000);
+  const heading = await webDriver.wait(until.elementLocated(By.css("h1")), PAGE_LOAD_TIMEOUT);
   if ((await heading.getText()) === "¿Qué plan tienes hoy?") {
     await webDriver.findElement(By.xpath("//button[normalize-space()='Ver todas sin filtrar']")).click();
   }
@@ -316,7 +321,7 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
 
   it("muestra la bienvenida la primera vez y aplica lo elegido", async () => {
     await driver.get(clientUrl);
-    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿Qué plan tienes hoy?']")), 15_000);
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='¿Qué plan tienes hoy?']")), PAGE_LOAD_TIMEOUT);
 
     await driver.findElement(By.xpath("//button[contains(., 'Bañarme tranquilo')]")).click();
     await driver.findElement(By.xpath("//button[normalize-space()='Siguiente']")).click();
@@ -339,11 +344,11 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     await openApp(driver);
 
     // En el mapa, la primera del ranking es un marcador "ideal" con su número, y hay leyenda
-    const marker = await driver.wait(until.elementLocated(By.css(".leaflet-marker-icon.marcador--ideal")), 15_000);
+    const marker = await driver.wait(until.elementLocated(By.css(".leaflet-marker-icon.marcador--ideal")), PAGE_LOAD_TIMEOUT);
     assert.equal(await marker.getText(), "1");
     assert.match(await driver.findElement(By.css("[aria-label='Leyenda del mapa']")).getText(), /Ideal/);
 
-    const card = await driver.wait(until.elementLocated(By.css("article")), 15_000);
+    const card = await driver.wait(until.elementLocated(By.css("article")), PAGE_LOAD_TIMEOUT);
     assert.match(await card.getText(), /Playa E2E/);
     assert.match(await card.getText(), /0,4\s*m/); // oleaje de esta hora
     await card.findElement(By.css("h3")).click(); // en el nombre: la tarjeta también tiene el enlace "Cómo llegar"
@@ -359,7 +364,7 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
 
   it("abre la ficha de la playa con su curva de oleaje y vuelve al inicio", async () => {
     await openApp(driver);
-    await driver.wait(until.elementLocated(By.xpath("//a[normalize-space()='Ver playa']")), 15_000).click();
+    await driver.wait(until.elementLocated(By.xpath("//a[normalize-space()='Ver playa']")), PAGE_LOAD_TIMEOUT).click();
 
     // URL propia de la ficha, título y curva del día
     await driver.wait(until.urlContains("/playas/playa-e2e"), 10_000);
@@ -375,7 +380,7 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
 
   it("permite registrarse, mantiene la sesión y volver a iniciar sesión", async () => {
     await openApp(driver);
-    await driver.wait(until.elementLocated(By.css("header button")), 15_000);
+    await driver.wait(until.elementLocated(By.css("header button")), PAGE_LOAD_TIMEOUT);
     await driver.findElement(By.xpath("//header//button[normalize-space()='Crear cuenta']")).click();
 
     const dialog = await driver.wait(until.elementLocated(By.css("[role='dialog']")), 5_000);
@@ -428,12 +433,12 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     const isPressed = async () => (await driver.findElement(calmChip).getAttribute("aria-pressed")) === "true";
 
     await openApp(driver);
-    await driver.wait(until.elementLocated(calmChip), 15_000).click();
+    await driver.wait(until.elementLocated(calmChip), PAGE_LOAD_TIMEOUT).click();
     await driver.wait(isPressed, 5_000);
 
     // Al recargar, el plan sigue elegido (se guarda en localStorage)
     await driver.navigate().refresh();
-    await driver.wait(until.elementLocated(calmChip), 15_000);
+    await driver.wait(until.elementLocated(calmChip), PAGE_LOAD_TIMEOUT);
     await driver.wait(isPressed, 5_000);
 
     await driver.findElement(calmChip).click(); // lo deja como estaba
