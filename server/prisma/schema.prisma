@@ -131,6 +131,7 @@ model User {
 
   preferences Preferences?
   reports     Report[]
+  reportVotes ReportVote[]
   favorites   Favorite[]
   ratings     Rating[]
 
@@ -175,6 +176,9 @@ enum ReportType {
   CROWDED
   DIRTY
   OTHER
+  ROUGH_SEA
+  STRONG_CURRENT
+  ALL_GOOD
 }
 
 // Reporte colaborativo. Deja de mostrarse cuando pasa expiresAt.
@@ -185,13 +189,28 @@ model Report {
   userId  Int        @map("user_id")
   user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   type    ReportType
+  level   Int? // medusas: 1 alguna suelta, 2 bastantes, 3 muchas
   comment String?
+  votes   ReportVote[]
 
   createdAt DateTime @default(now()) @map("created_at")
   expiresAt DateTime @map("expires_at")
 
   @@index([beachId, expiresAt])
   @@map("reports")
+}
+
+// "Útil" de un usuario en un reporte (uno por usuario y reporte)
+model ReportVote {
+  userId   Int    @map("user_id")
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reportId Int    @map("report_id")
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, reportId])
+  @@map("report_votes")
 }
 
 model Favorite {

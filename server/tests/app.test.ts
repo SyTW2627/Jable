@@ -25,6 +25,19 @@ const mocks = vi.hoisted(() => ({
       upsert: vi.fn(),
       deleteMany: vi.fn(),
     },
+    report: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      delete: vi.fn(),
+    },
+    reportVote: {
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      delete: vi.fn(),
+      count: vi.fn(),
+    },
   },
 }));
 
@@ -83,8 +96,8 @@ describe("health and beach routes", () => {
     vi.useFakeTimers({ now: new Date("2026-11-21T13:42:00Z"), toFake: ["Date"] });
     const current = { time: "2026-11-21T13:00:00.000Z", waveHeight: 0.4 };
     mocks.prisma.beach.findMany.mockResolvedValue([
-      { slug: "playa-a", conditions: [current] },
-      { slug: "playa-b", conditions: [] },
+      { slug: "playa-a", conditions: [current], reports: [{ type: "JELLYFISH", level: 2, createdAt: "2026-11-21T12:00:00.000Z" }] },
+      { slug: "playa-b", conditions: [], reports: [] },
     ]);
 
     const { response, body } = await request("/beaches");
@@ -92,12 +105,13 @@ describe("health and beach routes", () => {
 
     expect(response.status).toBe(200);
     expect(body).toEqual([
-      { slug: "playa-a", current },
-      { slug: "playa-b", current: null }, // sin datos del cron todavía
+      { slug: "playa-a", current, reports: [{ type: "JELLYFISH", level: 2, createdAt: "2026-11-21T12:00:00.000Z" }] },
+      { slug: "playa-b", current: null, reports: [] }, // sin datos del cron todavía
     ]);
     const args = mocks.prisma.beach.findMany.mock.calls[0]![0];
     expect(args.orderBy).toEqual({ name: "asc" });
     expect(args.include.conditions.where).toEqual({ time: new Date("2026-11-21T13:00:00Z") });
+    expect(args.include.reports.where).toEqual({ expiresAt: { gt: new Date("2026-11-21T13:42:00Z") } }); // solo vigentes
   });
 
   it("returns the hourly conditions of a beach from the last 24 hours on", async () => {
@@ -418,3 +432,137 @@ describe("favorite routes", () => {
     expect(mocks.prisma.favorite.deleteMany).not.toHaveBeenCalled();
   });
 });
+
+describe("report routes", () => {
+  const withSession = (role = "USER") => ({ "Content-Type": "application/json", Cookie: authCookie(role) });
+  const row = {
+    id: 3, type: "JELLYFISH", level: 2, comment: "En la zona de las rocas",
+    createdAt: new Date("2026-12-05T10:00:00Z"), expiresAt: new Date("2026-12-05T16:00:00Z"),
+    userId: 7, user: { name: "Carla Rodríguez" }, _count: { votes: 4 }, votes: [],
+  };
+
+  it("lists the active reports of a beach, also without a session, without the authors' full names", async () => {
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 9 });
+    mocks.prisma.report.findMany.mockResolvedValue([row]);
+
+    const { response, body } = await request("/beaches/el-duque/reports");
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual([expect.objectContaining({ id: 3, author: "Carla R.", usefulCount: 4, votedByMe: false, mine: false })]);
+    expect(mocks.prisma.report.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { beachId: 9, expiresAt: { gt: expect.any(Date) } },
+      orderBy: { createdAt: "desc" },
+    }));
+  });
+
+  it("needs a session to report", async () => {
+    const { response } = await request("/beaches/el-duque/reports", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "CROWDED" }),
+    });
+    expect(response.status).toBe(401);
+    expect(mocks.prisma.report.create).not.toHaveBeenCalled();
+  });
+
+  it("creates a report whose expiry depends on its type", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-05T12:00:00Z"), toFake: ["Date"] });
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 9 });
+    mocks.prisma.report.findFirst.mockResolvedValue(null);
+    mocks.prisma.report.create.mockResolvedValue({ ...row, userId: 1, user: { name: "Ana" }, _count: { votes: 0 } });
+
+    const { response, body } = await request("/beaches/el-duque/reports", {
+      method: "POST", headers: withSession(), body: JSON.stringify({ type: "JELLYFISH", level: 2, comment: "En la zona de las rocas" }),
+    });
+    vi.useRealTimers();
+
+    expect(response.status).toBe(201);
+    expect(body).toMatchObject({ mine: true, author: "Ana" });
+    expect(mocks.prisma.report.create.mock.calls[0]![0].data).toEqual({
+      type: "JELLYFISH", level: 2, comment: "En la zona de las rocas", userId: 1, beachId: 9,
+      expiresAt: new Date("2026-12-05T18:00:00Z"), // medusas: 6 h
+    });
+  });
+
+  it("rejects invalid reports and a second active report of the same type", async () => {
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 9 });
+
+    const invalid = await request("/beaches/el-duque/reports", { method: "POST", headers: withSession(), body: JSON.stringify({ type: "OTHER" }) });
+    mocks.prisma.report.findFirst.mockResolvedValue({ id: 1 });
+    const duplicate = await request("/beaches/el-duque/reports", { method: "POST", headers: withSession(), body: JSON.stringify({ type: "CROWDED" }) });
+
+    expect(invalid.response.status).toBe(400);
+    expect(duplicate.response.status).toBe(409);
+    expect(duplicate.body).toEqual({ error: "Ya tienes un reporte de este tipo vigente en esta playa" });
+    expect(mocks.prisma.report.create).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 for the reports of a beach that does not exist", async () => {
+    const list = await request("/beaches/no-existe/reports");
+    const create = await request("/beaches/no-existe/reports", { method: "POST", headers: withSession(), body: JSON.stringify({ type: "CROWDED" }) });
+    expect(list.response.status).toBe(404);
+    expect(create.response.status).toBe(404);
+  });
+
+  it("toggles useful on someone else's report", async () => {
+    mocks.prisma.report.findUnique.mockResolvedValue({ id: 3, userId: 7 });
+    mocks.prisma.reportVote.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ userId: 1, reportId: 3 });
+    mocks.prisma.reportVote.count.mockResolvedValueOnce(5).mockResolvedValueOnce(4);
+
+    const marked = await request("/reports/3/useful", { method: "POST", headers: withSession() });
+    const unmarked = await request("/reports/3/useful", { method: "POST", headers: withSession() });
+
+    expect(marked.body).toEqual({ usefulCount: 5, votedByMe: true });
+    expect(unmarked.body).toEqual({ usefulCount: 4, votedByMe: false });
+    expect(mocks.prisma.reportVote.create).toHaveBeenCalledWith({ data: { userId: 1, reportId: 3 } });
+    expect(mocks.prisma.reportVote.delete).toHaveBeenCalledWith({ where: { userId_reportId: { userId: 1, reportId: 3 } } });
+  });
+
+  it("does not let you mark your own report as useful", async () => {
+    mocks.prisma.report.findUnique.mockResolvedValue({ id: 3, userId: 1 });
+
+    const { response } = await request("/reports/3/useful", { method: "POST", headers: withSession() });
+
+    expect(response.status).toBe(400);
+    expect(mocks.prisma.reportVote.create).not.toHaveBeenCalled();
+  });
+
+  it("lets only the author or an admin delete a report", async () => {
+    mocks.prisma.report.findUnique.mockResolvedValue({ id: 3, userId: 7 });
+
+    const stranger = await request("/reports/3", { method: "DELETE", headers: withSession("USER") });
+    const admin = await request("/reports/3", { method: "DELETE", headers: withSession("ADMIN") });
+
+    expect(stranger.response.status).toBe(403);
+    expect(admin.response.status).toBe(204);
+    expect(mocks.prisma.report.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the author delete their own report", async () => {
+    mocks.prisma.report.findUnique.mockResolvedValue({ id: 3, userId: 1 });
+
+    const { response } = await request("/reports/3", { method: "DELETE", headers: withSession() });
+
+    expect(response.status).toBe(204);
+  });
+
+  it("returns 404 for a report that does not exist", async () => {
+    mocks.prisma.report.findUnique.mockResolvedValue(null);
+    const missing = await request("/reports/99", { method: "DELETE", headers: withSession() });
+    const notANumber = await request("/reports/abc/useful", { method: "POST", headers: withSession() });
+    expect(missing.response.status).toBe(404);
+    expect(notANumber.response.status).toBe(404);
+  });
+
+  it("lists your reports with their beach and how useful they were", async () => {
+    mocks.prisma.report.findMany.mockResolvedValue([
+      { id: 3, type: "CROWDED", level: null, comment: null, createdAt: "2026-12-05T10:00:00.000Z",
+        expiresAt: "2026-12-05T13:00:00.000Z", beach: { name: "El Duque", slug: "el-duque" }, _count: { votes: 2 } },
+    ]);
+
+    const { response, body } = await request("/reports/mine", { headers: withSession() });
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual([expect.objectContaining({ id: 3, beach: { name: "El Duque", slug: "el-duque" }, usefulCount: 2 })]);
+    expect(mocks.prisma.report.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 1 } }));
+  });
+});
+
