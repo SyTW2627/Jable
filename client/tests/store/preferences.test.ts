@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { emptyPreferences, usePreferences } from "./preferences";
+import { emptyPreferences, usePreferences } from "../../src/store/preferences";
 
 // fetch falso: guarda las peticiones y responde con lo que se le pase
 function stubApi(response: unknown = {}, ok = true) {

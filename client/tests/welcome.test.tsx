@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { scoreLabel } from "./labels";
-import { projectToOutline } from "./tenerife-outline";
-import Welcome from "./pages/Welcome";
-import { useBeaches } from "./store/beaches";
-import { emptyPreferences, usePreferences } from "./store/preferences";
-import type { Beach, Conditions } from "./types";
+import { scoreLabel } from "../src/labels";
+import { projectToOutline } from "../src/tenerife-outline";
+import Welcome from "../src/pages/Welcome";
+import { useBeaches } from "../src/store/beaches";
+import { emptyPreferences, usePreferences } from "../src/store/preferences";
+import type { Beach, Conditions } from "../src/types";
 
 function makeBeach(slug: string, current: Partial<Conditions> | null): Beach {
   return {
@@ -13,6 +13,7 @@ function makeBeach(slug: string, current: Partial<Conditions> | null): Beach {
     surface: "SAND", hasLifeguard: true, isAccessible: true, calmWater: true, surfSpot: false, nudism: false,
     waterQuality: "GOOD", hasParking: true, hasShowers: true, hasBeachBar: true, allowsDogs: false, blueFlag: true,
     photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null,
+    reports: [],
     current: current && ({ time: "", fetchedAt: "", waveHeight: null, wavePeriod: null, waveDirection: null,
       windSpeed: null, windGusts: null, windDirection: null, waterTemperature: null, airTemperature: null,
       uvIndex: null, cloudCover: null, ...current } as Conditions),

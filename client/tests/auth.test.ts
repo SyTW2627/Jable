@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getCurrentUser, signIn, signOut, signUp } from "./auth";
+import { getCurrentUser, signIn, signOut, signUp } from "../src/auth";
 
 const user = { id: 7, name: "Ana", email: "ana@example.com", role: "user" };
 

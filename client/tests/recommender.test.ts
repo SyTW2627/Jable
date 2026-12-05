@@ -6,8 +6,8 @@
 //   ola máxima 1 m · viento máximo 20 km/h · agua mínima 19 °C
 // Si falta un dato del mar, esa parte vale la mitad (ni premia ni castiga) y se avisa.
 import { describe, expect, it } from "vitest";
-import { defaultPreferences, rankBeaches, score } from "./recommender";
-import type { Beach, Conditions, Preferences } from "./types";
+import { defaultPreferences, rankBeaches, score } from "../src/recommender";
+import type { Beach, Conditions, Preferences } from "../src/types";
 
 function makeBeach(overrides: Partial<Beach> = {}): Beach {
   return {
@@ -36,6 +36,7 @@ function makeBeach(overrides: Partial<Beach> = {}): Beach {
     photoLicenseUrl: null,
     photoSource: null,
     current: null,
+    reports: [],
     ...overrides,
   };
 }
@@ -274,5 +275,65 @@ describe("rankBeaches", () => {
     const a = makeBeach({ slug: "a", name: "Abama", current: makeConditions() });
 
     expect(rankBeaches([b, a], prefs()).map((r) => r.beach.slug)).toEqual(["a", "b"]);
+  });
+});
+
+// Reportes de los usuarios (vigentes): restan puntos y avisan; bandera verde y "todo en orden" suman un motivo.
+// Cada tipo cuenta una vez (el reporte más reciente), aunque lo hayan enviado varias personas.
+describe("reports", () => {
+  const now = new Date("2026-12-05T12:00:00Z");
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
+  const calmDay = (reports: Beach["reports"]) => makeBeach({ reports });
+
+  it.each([
+    ["RED_FLAG", null, 40],
+    ["YELLOW_FLAG", null, 15],
+    ["JELLYFISH", 1, 10],
+    ["JELLYFISH", 3, 30],
+    ["STRONG_CURRENT", null, 20],
+    ["ROUGH_SEA", null, 10],
+    ["DIRTY", null, 10],
+    ["CROWDED", null, 5],
+    ["PARKING_FULL", null, 5],
+  ] as const)("%s (level %s) takes %i points off", (type, level, penalty) => {
+    const result = score(calmDay([{ type, level, createdAt: ago(30) }]), prefs(), makeConditions(), now);
+    expect(result.score).toBe(100 - penalty);
+  });
+
+  it("warns with what was reported and how long ago", () => {
+    const result = score(calmDay([{ type: "JELLYFISH", level: 2, createdAt: ago(120) }]), prefs(), makeConditions(), now);
+    expect(result.warnings).toContain("Medusas: bastantes, hace 2 h");
+  });
+
+  it("gives a reason for a green flag or all good, without changing the score", () => {
+    const result = score(calmDay([
+      { type: "GREEN_FLAG", level: null, createdAt: ago(30) },
+      { type: "ALL_GOOD", level: null, createdAt: ago(10) },
+    ]), prefs(), makeConditions(), now);
+    expect(result.score).toBe(100);
+    expect(result.reasons).toEqual(expect.arrayContaining(["Bandera verde, hace 30 min", "Todo en orden, hace 10 min"]));
+  });
+
+  it("counts each type once and never goes below 0", () => {
+    const twice = score(calmDay([
+      { type: "RED_FLAG", level: null, createdAt: ago(5) },
+      { type: "RED_FLAG", level: null, createdAt: ago(50) },
+    ]), prefs(), makeConditions(), now);
+    expect(twice.score).toBe(60);
+    expect(twice.warnings.filter((w) => w.startsWith("Bandera roja"))).toHaveLength(1);
+
+    const awful = score(calmDay([
+      { type: "RED_FLAG", level: null, createdAt: ago(5) },
+      { type: "JELLYFISH", level: 3, createdAt: ago(5) },
+      { type: "STRONG_CURRENT", level: null, createdAt: ago(5) },
+      { type: "ROUGH_SEA", level: null, createdAt: ago(5) },
+    ]), prefs(), makeConditions({ waveHeight: 3 }), now);
+    expect(awful.score).toBe(0);
+  });
+
+  it("lowers a beach in the ranking", () => {
+    const flagged = makeBeach({ slug: "flag", name: "A", current: makeConditions(), reports: [{ type: "RED_FLAG", level: null, createdAt: ago(5) }] });
+    const clean = makeBeach({ slug: "clean", name: "B", current: makeConditions() });
+    expect(rankBeaches([flagged, clean], prefs(), now).map((r) => r.beach.slug)).toEqual(["clean", "flag"]);
   });
 });

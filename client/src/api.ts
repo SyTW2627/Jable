@@ -1,6 +1,6 @@
-// Peticiones a la API que necesitan sesión (preferencias y favoritas).
+// Peticiones a la API con la cookie de sesión (preferencias, favoritas y reportes).
 // Como en auth.ts: credentials "include" para que el navegador envíe la cookie de sesión.
-import type { Preferences } from "./types";
+import type { MyReport, Preferences, Report, ReportType } from "./types";
 import type { PlanId } from "./plans";
 import { defaultPreferences } from "./recommender";
 
@@ -57,4 +57,32 @@ export async function saveFavorite(slug: string) {
 
 export async function removeFavorite(slug: string) {
   await call(`/favorites/${encodeURIComponent(slug)}`, { method: "DELETE" });
+}
+
+// Reportes vigentes de una playa (sin sesión también funciona; con sesión dice cuáles son tuyos)
+export async function getBeachReports(slug: string): Promise<Report[]> {
+  return (await call(`/beaches/${encodeURIComponent(slug)}/reports`)).json();
+}
+
+export interface NewReport {
+  type: ReportType;
+  level?: number | null;
+  comment?: string | null;
+}
+
+export async function createReport(slug: string, report: NewReport): Promise<Report> {
+  return (await call(`/beaches/${encodeURIComponent(slug)}/reports`, { method: "POST", body: JSON.stringify(report) })).json();
+}
+
+// Marca o desmarca "Útil"
+export async function toggleUseful(id: number): Promise<{ usefulCount: number; votedByMe: boolean }> {
+  return (await call(`/reports/${id}/useful`, { method: "POST" })).json();
+}
+
+export async function deleteReport(id: number) {
+  await call(`/reports/${id}`, { method: "DELETE" });
+}
+
+export async function getMyReports(): Promise<MyReport[]> {
+  return (await call("/reports/mine")).json();
 }

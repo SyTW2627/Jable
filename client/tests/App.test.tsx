@@ -2,14 +2,14 @@ import { cleanup, fireEvent, render as rtlRender, screen, within } from "@testin
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "./App";
-import { getCurrentUser, signIn, signOut } from "./auth";
-import { useBeaches } from "./store/beaches";
-import { emptyPreferences, usePreferences } from "./store/preferences";
-import { useFavorites } from "./store/favorites";
-import { useSession } from "./store/session";
+import App from "../src/App";
+import { getCurrentUser, signIn, signOut } from "../src/auth";
+import { useBeaches } from "../src/store/beaches";
+import { emptyPreferences, usePreferences } from "../src/store/preferences";
+import { useFavorites } from "../src/store/favorites";
+import { useSession } from "../src/store/session";
 
-vi.mock("./auth", () => ({
+vi.mock("../src/auth", () => ({
   getCurrentUser: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
@@ -18,7 +18,7 @@ vi.mock("./auth", () => ({
 // Los componentes usan enlaces (react-router): en los tests van dentro de un MemoryRouter
 const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
-vi.mock("./components/MapView", () => ({
+vi.mock("../src/components/MapView", () => ({
   default: () => <div data-testid="map-view" />,
 }));
 

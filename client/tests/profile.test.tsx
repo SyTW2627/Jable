@@ -1,16 +1,16 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { signOut, type AuthUser } from "./auth";
-import FavoriteButton from "./components/FavoriteButton";
-import ProfilePage from "./pages/ProfilePage";
-import { useBeaches } from "./store/beaches";
-import { useFavorites } from "./store/favorites";
-import { emptyPreferences, usePreferences } from "./store/preferences";
-import { useSession } from "./store/session";
-import type { Beach } from "./types";
+import { signOut, type AuthUser } from "../src/auth";
+import FavoriteButton from "../src/components/FavoriteButton";
+import ProfilePage from "../src/pages/ProfilePage";
+import { useBeaches } from "../src/store/beaches";
+import { useFavorites } from "../src/store/favorites";
+import { emptyPreferences, usePreferences } from "../src/store/preferences";
+import { useSession } from "../src/store/session";
+import type { Beach } from "../src/types";
 
-vi.mock("./auth", () => ({ getCurrentUser: vi.fn(), signIn: vi.fn(), signUp: vi.fn(), signOut: vi.fn() }));
+vi.mock("../src/auth", () => ({ getCurrentUser: vi.fn(), signIn: vi.fn(), signUp: vi.fn(), signOut: vi.fn() }));
 
 const user: AuthUser = { id: 1, name: "Ana López", email: "ana@example.com", role: "USER", createdAt: "2026-10-15T10:00:00.000Z" };
 
@@ -19,7 +19,7 @@ function makeBeach(slug: string, name: string, overrides: Partial<Beach> = {}): 
     id: 1, name, slug, municipality: "Adeje", latitude: 28.1, longitude: -16.7, orientation: null, surface: "SAND",
     hasLifeguard: true, isAccessible: true, calmWater: true, surfSpot: false, nudism: false, waterQuality: "GOOD",
     hasParking: true, hasShowers: true, hasBeachBar: true, allowsDogs: false, blueFlag: true,
-    photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null, current: null,
+    photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null, current: null, reports: [],
     ...overrides,
   };
 }
@@ -53,6 +53,7 @@ beforeEach(() => {
   usePreferences.setState({ guest: emptyPreferences, account: { ...emptyPreferences }, onboarded: true, error: null });
   useFavorites.setState({ slugs: [], error: null });
   useSession.setState({ user, status: "ready", authMode: null });
+  stubApi([]); // por defecto, la API responde una lista vacía (GET /reports/mine al abrir el perfil)
 });
 
 afterEach(() => {
@@ -92,7 +93,8 @@ describe("ProfilePage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(await screen.findByText("Cambios guardados")).toBeTruthy();
-    expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ maxWaveHeight: 0.8, needsDogs: true });
+    const patch = (fetchMock.mock.calls as unknown as [string, RequestInit?][]).find(([, init]) => init?.method === "PATCH")!;
+    expect(JSON.parse(String(patch[1]!.body))).toEqual({ maxWaveHeight: 0.8, needsDogs: true });
     expect(usePreferences.getState().account).toMatchObject({ maxWaveHeight: 0.8, needsDogs: true });
   });
 
@@ -128,15 +130,36 @@ describe("ProfilePage", () => {
     expect(within(list).getByText(/Buena opción/)).toBeTruthy(); // sin datos del mar: 60 puntos
   });
 
-  it("shows the account data and a placeholder for the reports", () => {
+  it("shows the account data", () => {
     renderProfile("/perfil/cuenta");
     expect(screen.getByText("ana@example.com")).toBeTruthy();
     expect(screen.getByText("Usuario")).toBeTruthy();
-    cleanup();
+  });
 
+  it("lists your reports, active and expired, and sums them up in the side card", async () => {
+    const now = Date.now();
+    const hoursAgo = (h: number) => new Date(now - h * 3_600_000).toISOString();
+    stubApi([
+      { id: 2, type: "JELLYFISH", level: 2, comment: "En las rocas", createdAt: hoursAgo(1), expiresAt: hoursAgo(-5), beach: { name: "El Duque", slug: "el-duque" }, usefulCount: 3 },
+      { id: 1, type: "PARKING_FULL", level: null, comment: null, createdAt: hoursAgo(30), expiresAt: hoursAgo(28), beach: { name: "Benijo", slug: "benijo" }, usefulCount: 1 },
+    ]);
     renderProfile("/perfil/reportes");
+
     expect(screen.getByRole("heading", { level: 1, name: "Mis reportes" })).toBeTruthy();
-    expect(screen.getAllByText(/Próximamente/).length).toBeGreaterThan(0);
+    const list = (await screen.findByText("Vigente")).closest("ul")!;
+    expect(within(list).getByRole("link", { name: "El Duque" }).getAttribute("href")).toBe("/playas/el-duque");
+    expect(within(list).getByText("Caducado")).toBeTruthy();
+    expect(within(list).getByText(/Útil para 3 personas/)).toBeTruthy();
+
+    const card = screen.getByRole("region", { name: "Tus reportes" });
+    expect(within(card).getByText("2")).toBeTruthy(); // enviados
+    expect(within(card).getByText("4")).toBeTruthy(); // veces útiles
+    expect(within(card).getByText("El último: medusas: bastantes en El Duque, hace 1 h.")).toBeTruthy();
+  });
+
+  it("invites you to send your first report", async () => {
+    renderProfile("/perfil/reportes");
+    expect(await screen.findByText(/Aún no has enviado reportes. En la ficha/)).toBeTruthy();
   });
 
   it("sends an unknown section back to the preferences", () => {

@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { markerCategory, markerIcon } from "./mapIcons";
-import { useBeaches } from "./store/beaches";
-import { emptyPreferences, usePreferences } from "./store/preferences";
-import { useRanking } from "./store/ranking";
-import type { Beach } from "./types";
+import { markerCategory, markerIcon } from "../src/mapIcons";
+import { useBeaches } from "../src/store/beaches";
+import { emptyPreferences, usePreferences } from "../src/store/preferences";
+import { useRanking } from "../src/store/ranking";
+import type { Beach } from "../src/types";
 
 afterEach(() => {
   useBeaches.setState({ beaches: [] });
@@ -54,7 +54,7 @@ describe("useRanking", () => {
     id: 1, name: slug, slug, municipality: "Adeje", latitude: 28.1, longitude: -16.7, orientation: null,
     surface: "SAND", hasLifeguard: true, isAccessible, calmWater: true, surfSpot: false, nudism: false,
     waterQuality: "GOOD", hasParking: true, hasShowers: true, hasBeachBar: true, allowsDogs: false, blueFlag: true,
-    photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null, current: null,
+    photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null, current: null, reports: [],
   });
 
   it("ranks the beaches with the chosen plans and updates when they change", () => {

@@ -2,20 +2,20 @@ import { act, cleanup, fireEvent, render as rtlRender, screen, waitFor, within }
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import AuthPage from "./pages/AuthPage";
-import BeachDetails from "./components/BeachDetails";
-import BeachRanking from "./components/BeachRanking";
-import Header from "./components/Header";
-import Mainpage from "./pages/Mainpage";
-import * as auth from "./auth";
-import { useBeaches } from "./store/beaches";
-import { emptyPreferences, usePreferences } from "./store/preferences";
-import type { Beach, Conditions } from "./types";
+import AuthPage from "../src/pages/AuthPage";
+import BeachDetails from "../src/components/BeachDetails";
+import BeachRanking from "../src/components/BeachRanking";
+import Header from "../src/components/Header";
+import Mainpage from "../src/pages/Mainpage";
+import * as auth from "../src/auth";
+import { useBeaches } from "../src/store/beaches";
+import { emptyPreferences, usePreferences } from "../src/store/preferences";
+import type { Beach, Conditions } from "../src/types";
 
 // Los componentes usan enlaces (react-router): en los tests van dentro de un MemoryRouter
 const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
-vi.mock("./components/MapView", () => ({
+vi.mock("../src/components/MapView", () => ({
   default: () => <div data-testid="map-view" />,
 }));
 
@@ -46,6 +46,7 @@ const beach: Beach = {
   photoLicenseUrl: null,
   photoSource: null,
   current: null,
+  reports: [],
 };
 
 const current: Conditions = {

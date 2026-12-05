@@ -5,6 +5,7 @@ import { beachesRouter } from "./routes/beaches.js";
 import { authRouter } from "./routes/auth.js";
 import { preferencesRouter } from "./routes/preferences.js";
 import { favoritesRouter } from "./routes/favorites.js";
+import { reportsRouter } from "./routes/reports.js";
 
 
 export const app = express();
@@ -25,3 +26,5 @@ app.use("/auth", authRouter);
 app.use("/preferences", preferencesRouter);
 
 app.use("/favorites", favoritesRouter);
+
+app.use("/reports", reportsRouter);

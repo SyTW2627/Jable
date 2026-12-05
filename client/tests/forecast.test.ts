@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bestWindow, compass, currentHour, hoursOfDay, localTime, nextDays, uvLevel } from "./forecast";
-import { defaultPreferences } from "./recommender";
-import type { Beach, Conditions } from "./types";
+import { bestWindow, compass, currentHour, hoursOfDay, localTime, nextDays, uvLevel } from "../src/forecast";
+import { defaultPreferences } from "../src/recommender";
+import type { Beach, Conditions } from "../src/types";
 
 const beach = {
   slug: "playa", name: "Playa", hasLifeguard: true, blueFlag: true, isAccessible: true, calmWater: true,

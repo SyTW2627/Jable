@@ -39,7 +39,8 @@ src/
 ├── db.ts               cliente de Prisma
 ├── session.ts          crear, leer y borrar la sesión (JWT en cookie)
 ├── middleware/auth.ts  requireAuth y requireRole
-├── routes/             beaches, auth y preferences
+├── routes/             beaches (y sus reportes), auth, preferences, favorites y reports
+├── reports.ts          reportes: duración de cada tipo, validación y lo que se publica (funciones puras)
 ├── conditions/         previsión de Open-Meteo: openMeteo.ts (pedir y convertir),
 │                       refresh.ts (guardar en la BD) y cron.ts (cada hora)
 └── scripts/            refresh-conditions.ts (refresco manual)
@@ -63,8 +64,8 @@ src/
 | Tipo | Qué puede hacer |
 | --- | --- |
 | Invitado (sin sesión) | Ver las playas, el mapa y la recomendación con preferencias por defecto |
-| `USER` | Lo anterior, y guardar sus preferencias. Más adelante: reportes, favoritas y valoraciones |
-| `ADMIN` | Lo anterior. Más adelante: borrar reportes y editar playas |
+| `USER` | Lo anterior, y guardar sus preferencias y favoritas, enviar reportes, borrar los suyos y marcar como útiles los de otros. Más adelante: valoraciones |
+| `ADMIN` | Lo anterior, y borrar cualquier reporte. Más adelante: editar playas |
 
 ## API
 
@@ -102,7 +103,7 @@ Códigos de error comunes: `400` datos no válidos, `401` sin sesión o credenci
 
 | Método y ruta | Sesión | Respuesta |
 | --- | --- | --- |
-| `GET /beaches` | No | `200` con las 40 playas, ordenadas por nombre. Cada una lleva `current`: las condiciones de la hora actual (`null` si aún no hay datos) |
+| `GET /beaches` | No | `200` con las 40 playas, ordenadas por nombre. Cada una lleva `current`: las condiciones de la hora actual (`null` si aún no hay datos), y `reports`: resumen de sus reportes vigentes (`{ type, level, createdAt }`, del más reciente al más antiguo) |
 | `GET /beaches/:slug` | No | `200` con la playa; `404` si no existe |
 | `GET /beaches/:slug/conditions` | No | `200` con las condiciones hora a hora, desde hace 24 h hasta el final de la previsión (5 días), ordenadas por hora; `404` si la playa no existe |
 
@@ -167,6 +168,38 @@ navegador. Al registrarse, sube las del navegador a la cuenta nueva.
 | `GET /favorites` | Sí | `200` con los slugs de las playas favoritas, de la más reciente a la más antigua |
 | `PUT /favorites/:slug` | Sí | `204`. Guardarla dos veces no da error ni la duplica. `404` si la playa no existe |
 | `DELETE /favorites/:slug` | Sí | `204` (aunque no fuera favorita). `404` si la playa no existe |
+
+### Reportes de los usuarios
+
+Lo que cuenta la gente en la orilla (medusas, bandera, aparcamiento…). Cada reporte caduca solo:
+la caducidad la calcula el servidor según el tipo, y las rutas solo devuelven los vigentes
+(salvo `/reports/mine`, que también enseña los caducados).
+
+| Método y ruta | Sesión | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `GET /beaches/:slug/reports` | Opcional | — | `200` con los reportes vigentes, del más reciente al más antiguo. Con sesión, cada uno dice si es tuyo (`mine`) y si lo marcaste como útil (`votedByMe`). `404` si la playa no existe |
+| `POST /beaches/:slug/reports` | Sí | `{ type, level?, comment? }` | `201` con el reporte. `400` si el tipo, el nivel o el detalle no son válidos. `409` si ya tienes uno vigente del mismo tipo en esa playa (antispam) |
+| `GET /reports/mine` | Sí | — | `200` con tus últimos 50 reportes (vigentes y caducados), con su playa y cuántas veces fueron útiles |
+| `POST /reports/:id/useful` | Sí | — | Marca o desmarca "Útil" y responde `200` con `{ usefulCount, votedByMe }`. `400` si el reporte es tuyo |
+| `DELETE /reports/:id` | Sí | — | `204`. Solo el autor o un `ADMIN`; si no, `403` |
+
+| Tipo (`type`) | Dura | En el recomendador |
+| --- | --- | --- |
+| `RED_FLAG` (bandera roja) | 4 h | −40 puntos |
+| `YELLOW_FLAG` (bandera amarilla) | 4 h | −15 |
+| `GREEN_FLAG` (bandera verde) | 4 h | Motivo a favor |
+| `JELLYFISH` (medusas; `level` 1 alguna suelta, 2 bastantes, 3 muchas; por defecto 1) | 6 h | −10 por nivel |
+| `STRONG_CURRENT` (corriente fuerte) | 3 h | −20 |
+| `ROUGH_SEA` (mar revuelto) | 3 h | −10 |
+| `DIRTY` (suciedad o algas) | 12 h | −10 |
+| `CROWDED` (mucha gente) | 3 h | −5 |
+| `PARKING_FULL` (aparcamiento lleno) | 2 h | −5 |
+| `ALL_GOOD` (todo en orden) | 4 h | Motivo a favor |
+
+`comment` es opcional, de 140 caracteres como mucho. `OTHER` existe en la base de datos, pero no se
+puede crear desde la API. El autor se publica abreviado ("Carla Rodríguez" → "Carla R.").
+Las penalizaciones las aplica el recomendador del cliente (`client/src/recommender.ts`): cada tipo cuenta
+una vez por playa (el reporte más reciente) y la puntuación nunca baja de 0.
 
 ### Otros
 

@@ -9,9 +9,10 @@ export default defineConfig({
   ],
   test: {
     environment: "jsdom",
+    include: ["tests/**/*.test.{ts,tsx}"], // los tests van en tests/, como en el servidor
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/types.ts"],
+      exclude: ["src/types.ts"],
       reporter: ["text", "html", "lcov"],
     },
   },

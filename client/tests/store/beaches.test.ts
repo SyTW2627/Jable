@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useBeaches } from "./beaches";
-import type { Beach } from "../types";
+import { useBeaches } from "../../src/store/beaches";
+import type { Beach } from "../../src/types";
 
 const beach: Beach = {
   id: 1,
@@ -28,6 +28,7 @@ const beach: Beach = {
   photoLicenseUrl: null,
   photoSource: null,
   current: null,
+  reports: [],
 };
 
 afterEach(() => {
