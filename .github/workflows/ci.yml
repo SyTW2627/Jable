@@ -33,7 +33,14 @@ jobs:
       - run: npx prisma generate
       - run: npm run test:types
       - run: npm run build
-      - run: npm test
+      - run: npm run test:coverage
+      - name: Subir cobertura del servidor a Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          file: server/coverage/lcov.info
+          flag-name: server
+          parallel: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
   client:
     name: Cliente (lint, tests y build)
@@ -50,8 +57,15 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - run: npm run test:coverage
       - run: npm run build
+      - name: Subir cobertura del cliente a Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          file: client/coverage/lcov.info
+          flag-name: client
+          parallel: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
   e2e:
     name: E2E con Selenium
@@ -70,3 +84,36 @@ jobs:
       - run: npm ci
         working-directory: client
       - run: npm run test:e2e
+
+  coveralls-finish:
+    name: Finalizar reporte de Coveralls
+    needs: [server, client, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cerrar carga paralela de cobertura
+        uses: coverallsapp/github-action@v2
+        with:
+          parallel-finished: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  sonar:
+    name: Análisis SonarCloud
+    needs: [server, client, e2e]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    continue-on-error: true # no bloquear el ci si falla sonarcloud mientras faltan permisos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Analizar con SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.qualitygate.wait=true

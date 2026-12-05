@@ -175,6 +175,35 @@ pueden ver con `npx prisma studio` (tabla `beaches`).
 
 ## Flujo de trabajo
 
+### Cobertura con Coveralls
+
+Los tests de cliente y servidor generan reportes LCOV y GitHub Actions los sube
+a Coveralls al finalizar cada suite. Las dos cargas se agregan en un único
+reporte. No hace falta crear un secreto para Coveralls: el workflow usa el
+`GITHUB_TOKEN` que proporciona GitHub Actions.
+
+Inicia sesión en [Coveralls](https://coveralls.io/) con GitHub y autoriza el
+acceso al repositorio para consultar los reportes.
+
+### Análisis de calidad con SonarCloud
+
+El workflow ejecuta el análisis de SonarCloud después de que pasen los jobs de
+servidor, cliente y E2E, y espera el resultado del Quality Gate. En **Settings →
+Secrets and variables → Actions** del repositorio, configura:
+
+- Secreto `SONAR_TOKEN`: token de análisis de SonarCloud.
+- Variable `SONAR_ORGANIZATION`: clave de la organización en SonarCloud.
+- Variable `SONAR_PROJECT_KEY`: clave exacta del proyecto.
+
+Los análisis en PRs de forks se omiten porque GitHub no expone secretos a esos
+workflows.
+
+> **Estado actual:** el proyecto de SonarCloud pertenece a la organización de la
+> asignatura y tiene activado el *Automatic Analysis*, que no podemos desactivar
+> sin permisos de administración (solicitados al profesor). Mientras tanto, el
+> análisis desde el CI falla y el job lleva `continue-on-error: true` para no poner
+> el CI en rojo. SonarCloud analiza automáticamente la rama `main`.
+
 ### Ramas
 - `main`: solo versiones entregadas. Se actualiza desde `dev` al cerrar cada
   iteración. No se hace push directo.
