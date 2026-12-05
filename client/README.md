@@ -44,9 +44,10 @@ Los tests E2E con Selenium se ejecutan desde la raíz (`npm run test:e2e`), ver 
 src/
 ├── App.tsx            bienvenida la primera vez; después, las rutas (/ y /playas/:slug)
 ├── main.tsx           monta la app dentro de BrowserRouter
-├── pages/             Mainpage, BeachPage (ficha), Welcome (bienvenida), AuthPage (login)
-├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto…
-├── store/             Zustand: beaches (playas de la API) y preferences (planes, en localStorage)
+├── pages/             Mainpage, BeachPage (ficha), ProfilePage (perfil), Welcome (bienvenida), AuthPage (login)
+├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto, FavoriteButton…
+├── store/             Zustand: beaches, session (usuario), preferences (navegador o cuenta), favorites y ranking
+├── api.ts             peticiones con sesión: preferencias y favoritas
 ├── recommender.ts     puntuación de cada playa (lógica pura, con tests)
 ├── plans.ts           planes ("Bañarme tranquilo"…) e imprescindibles → preferencias
 ├── forecast.ts        hora de Canarias, mejor franja del día y próximos días

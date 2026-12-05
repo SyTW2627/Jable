@@ -19,6 +19,8 @@ const clientUrl = `http://127.0.0.1:${clientPort}`;
 const apiUrl = `http://127.0.0.1:${apiPort}`;
 const users = new Map();
 const sessions = new Map();
+const preferencesByUser = new Map(); // userId → preferencias (como GET /preferences)
+const favoritesByUser = new Map();   // userId → slugs favoritos
 let nextUserId = 1;
 let apiServer;
 let viteProcess;
@@ -72,7 +74,7 @@ function corsHeaders() {
     "Access-Control-Allow-Origin": clientUrl,
     "Access-Control-Allow-Credentials": "true",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS",
     Vary: "Origin",
   };
 }
@@ -123,6 +125,31 @@ async function handleApi(request, response) {
     return;
   }
 
+  // Preferencias y favoritas: solo con sesión, guardadas en memoria por usuario
+  const sessionUser = sessions.get(requestCookie(request));
+  if (url.pathname === "/preferences" || url.pathname.startsWith("/favorites")) {
+    if (!sessionUser) {
+      send(response, 401, { error: "Tienes que iniciar sesión" });
+      return;
+    }
+    if (url.pathname === "/preferences") {
+      if (request.method === "PATCH") {
+        preferencesByUser.set(sessionUser.id, { ...preferencesByUser.get(sessionUser.id), ...(await readJson(request)) });
+      }
+      send(response, 200, preferencesByUser.get(sessionUser.id));
+      return;
+    }
+    const favorites = favoritesByUser.get(sessionUser.id);
+    const slug = decodeURIComponent(url.pathname.slice("/favorites/".length));
+    if (request.method === "GET") send(response, 200, favorites);
+    else {
+      if (request.method === "PUT" && !favorites.includes(slug)) favorites.unshift(slug);
+      if (request.method === "DELETE") favoritesByUser.set(sessionUser.id, favorites.filter((s) => s !== slug));
+      send(response, 204, null);
+    }
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/auth/me") {
     const user = sessions.get(requestCookie(request));
     send(response, user ? 200 : 401, user ?? { error: "Tienes que iniciar sesión" });
@@ -142,8 +169,17 @@ async function handleApi(request, response) {
       email,
       name: body.name.trim(),
       role: "USER",
+      createdAt: new Date().toISOString(),
       password: body.password,
     };
+    // Como el servidor real: preferencias por defecto al crear la cuenta
+    preferencesByUser.set(user.id, {
+      maxWaveHeight: null, maxWindSpeed: null, minWaterTemperature: null, preferredSurface: null,
+      wantsCalmWater: false, wantsSurf: false, needsAccessible: false, needsLifeguard: false,
+      wantsNudism: false, wantsBlueFlag: false, wantsBeachBar: false, needsParking: false, needsDogs: false,
+      plans: [],
+    });
+    favoritesByUser.set(user.id, []);
     users.set(email, user);
     const { password: _password, ...publicUser } = user;
     send(response, 201, publicUser);
@@ -403,4 +439,39 @@ describe("Jable: flujos E2E en navegador", { concurrency: false }, () => {
     await driver.findElement(calmChip).click(); // lo deja como estaba
     await driver.wait(async () => !(await isPressed()), 5_000);
   });
+  it("guarda las preferencias y las favoritas en la cuenta", async () => {
+    await openApp(driver);
+
+    // Registro
+    await driver.findElement(By.xpath("//header//button[normalize-space()='Crear cuenta']")).click();
+    const dialog = await driver.wait(until.elementLocated(By.css("[role='dialog']")), 5_000);
+    await dialog.findElement(By.css("input[autocomplete='name']")).sendKeys("Usuario E2E");
+    await dialog.findElement(By.css("input[autocomplete='email']")).sendKeys(`perfil-${randomUUID()}@example.com`);
+    for (const input of await dialog.findElements(By.css("input[autocomplete='new-password']"))) {
+      await input.sendKeys("password-e2e");
+    }
+    await dialog.findElement(By.css("button[type='submit']")).click();
+    await waitForGreeting(driver);
+
+    // Perfil: activar el imprescindible "Socorrista" y guardar en la cuenta
+    await driver.findElement(By.css("header a[aria-label='Mi perfil']")).click();
+    await driver.wait(until.elementLocated(By.xpath("//h1[normalize-space()='Tus preferencias']")), 10_000);
+    const lifeguard = By.css("button[role='switch'][aria-label='Socorrista']");
+    await driver.findElement(lifeguard).click();
+    await driver.findElement(By.xpath("//button[normalize-space()='Guardar cambios']")).click();
+    await driver.wait(until.elementLocated(By.xpath("//*[normalize-space()='Cambios guardados']")), 5_000);
+
+    // Al recargar sigue activado: viene de la cuenta, no del navegador
+    await driver.navigate().refresh();
+    await driver.wait(until.elementLocated(lifeguard), 10_000);
+    assert.equal(await driver.findElement(lifeguard).getAttribute("aria-checked"), "true");
+
+    // Guardar la playa como favorita desde su ficha y verla en el perfil
+    await driver.get(`${clientUrl}/playas/${beach.slug}`);
+    await driver.wait(until.elementLocated(By.xpath("//button[normalize-space()='Guardar']")), 10_000).click();
+    await driver.wait(until.elementLocated(By.xpath("//button[normalize-space()='Guardada']")), 5_000);
+    await driver.get(`${clientUrl}/perfil/favoritas`);
+    await driver.wait(until.elementLocated(By.xpath("//main//a[normalize-space()='Playa E2E']")), 10_000);
+  });
 });
+
