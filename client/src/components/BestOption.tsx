@@ -3,6 +3,7 @@ import { formatValue } from "../format";
 import { scoreLabel } from "../labels";
 import { Link } from "react-router";
 import BeachPhoto from "./BeachPhoto";
+import FavoriteButton from "./FavoriteButton";
 import type { RankedBeach, Recommendation } from "../recommender";
 import { useBeaches } from "../store/beaches";
 import type { Conditions } from "../types";
@@ -121,6 +122,7 @@ export default function BestOption({ ranked }: { ranked: RankedBeach }) {
             <Navigation aria-hidden="true" size={16} />
             Cómo llegar
           </a>
+          <FavoriteButton slug={beach.slug} />
         </div>
       </article>
     </section>

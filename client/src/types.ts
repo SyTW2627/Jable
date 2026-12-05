@@ -32,6 +32,8 @@ export interface Preferences {
   wantsNudism: boolean;
   wantsBlueFlag: boolean;
   wantsBeachBar: boolean;
+  needsParking: boolean;    // imprescindible
+  needsDogs: boolean;       // imprescindible: se admiten perros
 }
 
 // Lo que devuelve GET /beaches. null = no lo sabemos

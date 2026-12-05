@@ -9,7 +9,7 @@ import Header from "./components/Header";
 import Mainpage from "./pages/Mainpage";
 import * as auth from "./auth";
 import { useBeaches } from "./store/beaches";
-import { usePreferences } from "./store/preferences";
+import { emptyPreferences, usePreferences } from "./store/preferences";
 import type { Beach, Conditions } from "./types";
 
 // Los componentes usan enlaces (react-router): en los tests van dentro de un MemoryRouter
@@ -73,7 +73,7 @@ afterEach(() => {
     loading: false,
     error: null,
   });
-  usePreferences.setState({ plans: [] });
+  usePreferences.setState({ guest: emptyPreferences, account: null });
   localStorage.clear();
 });
 
@@ -164,10 +164,10 @@ describe("client components", () => {
     expect(calmChip.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(calmChip);
     expect(calmChip.getAttribute("aria-pressed")).toBe("true");
-    expect(usePreferences.getState().plans).toEqual(["calm"]);
+    expect(usePreferences.getState().guest.plans).toEqual(["calm"]);
 
     fireEvent.click(calmChip);
-    expect(usePreferences.getState().plans).toEqual([]);
+    expect(usePreferences.getState().guest.plans).toEqual([]);
   });
 
   it("reorders the ranking with the chosen plans", () => {
@@ -186,7 +186,7 @@ describe("client components", () => {
 
   it("explains an empty ranking when no beach meets a must-have", () => {
     useBeaches.setState({ beaches: [{ ...beach, isAccessible: false }] });
-    usePreferences.setState({ plans: ["accessible"] });
+    usePreferences.setState({ guest: { ...emptyPreferences, plans: ["accessible"] } });
     render(<BeachRanking />);
 
     expect(screen.queryByRole("article")).toBeNull();
@@ -251,7 +251,7 @@ describe("client components", () => {
     fireEvent.change(screen.getByLabelText("Repite la contraseña"), { target: { value: "secret123" } });
     fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(user));
+    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(user, "signup"));
     expect(signUpSpy).toHaveBeenCalledWith("Ana", user.email, "secret123");
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(onClose).toHaveBeenCalledOnce();

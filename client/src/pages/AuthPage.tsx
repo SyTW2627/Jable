@@ -3,7 +3,7 @@ import { signIn, signUp, type AuthUser } from "../auth";
 
 interface AuthPageProps {
   initialMode: "signin" | "signup";
-  onAuthenticated: (user: AuthUser) => void;
+  onAuthenticated: (user: AuthUser, mode: "signin" | "signup") => void;
   onClose: () => void;
 }
 
@@ -29,7 +29,7 @@ export default function AuthPage({ initialMode, onAuthenticated, onClose }: Auth
       const user = mode === "signup"
         ? await signUp(name, email, password)
         : await signIn(email, password);
-      onAuthenticated(user);
+      onAuthenticated(user, mode);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "No se pudo completar el acceso");
     } finally {

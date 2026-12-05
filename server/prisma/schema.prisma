@@ -157,6 +157,9 @@ model Preferences {
   wantsNudism         Boolean  @default(false) @map("wants_nudism")
   wantsBlueFlag       Boolean  @default(false) @map("wants_blue_flag")
   wantsBeachBar       Boolean  @default(false) @map("wants_beach_bar")
+  needsParking        Boolean  @default(false) @map("needs_parking") // imprescindible
+  needsDogs           Boolean  @default(false) @map("needs_dogs")    // imprescindible: se admiten perros
+  plans               String[] @default([])                         // planes elegidos: calm, surf, kids, accessible
 
   updatedAt DateTime @updatedAt @map("updated_at")
 

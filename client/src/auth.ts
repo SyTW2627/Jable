@@ -3,6 +3,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: string;
+  createdAt?: string; // fecha de alta ("En Jable desde…")
 }
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";

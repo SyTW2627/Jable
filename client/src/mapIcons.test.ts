@@ -2,13 +2,13 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { markerCategory, markerIcon } from "./mapIcons";
 import { useBeaches } from "./store/beaches";
-import { usePreferences } from "./store/preferences";
+import { emptyPreferences, usePreferences } from "./store/preferences";
 import { useRanking } from "./store/ranking";
 import type { Beach } from "./types";
 
 afterEach(() => {
   useBeaches.setState({ beaches: [] });
-  usePreferences.setState({ plans: [], extras: [] });
+  usePreferences.setState({ guest: emptyPreferences, account: null });
   localStorage.clear();
 });
 

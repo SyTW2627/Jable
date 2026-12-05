@@ -230,6 +230,17 @@ describe("score: must-haves", () => {
     expect(result.warnings).toContain("Sin confirmar: socorrista");
   });
 
+  it("excludes beaches without parking or that do not allow dogs when they are must-haves", () => {
+    const noParking = score(makeBeach({ hasParking: false }), prefs({ needsParking: true }), makeConditions());
+    const noDogs = score(makeBeach({ allowsDogs: false }), prefs({ needsDogs: true }), makeConditions());
+    const dogsOk = score(makeBeach({ allowsDogs: true }), prefs({ needsDogs: true }), makeConditions());
+
+    expect(noParking.excluded).toBe(true);
+    expect(noDogs.excluded).toBe(true);
+    expect(dogsOk.excluded).toBe(false);
+    expect(dogsOk.reasons).toContain("Perros admitidos");
+  });
+
   it("explains a must-have that the beach meets", () => {
     const result = score(makeBeach(), prefs({ needsAccessible: true }), makeConditions());
 

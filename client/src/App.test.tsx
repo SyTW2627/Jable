@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { getCurrentUser, signIn, signOut } from "./auth";
 import { useBeaches } from "./store/beaches";
-import { usePreferences } from "./store/preferences";
+import { emptyPreferences, usePreferences } from "./store/preferences";
+import { useFavorites } from "./store/favorites";
+import { useSession } from "./store/session";
 
 vi.mock("./auth", () => ({
   getCurrentUser: vi.fn(),
@@ -24,7 +26,9 @@ const user = { id: 7, name: "Ana", email: "ana@example.com", role: "user" };
 
 // Estos tests son de la página principal: la bienvenida ya está hecha
 beforeEach(() => {
-  usePreferences.setState({ plans: [], extras: [], onboarded: true });
+  usePreferences.setState({ guest: emptyPreferences, account: null, onboarded: true });
+  useSession.setState({ user: null, status: "loading", authMode: null });
+  useFavorites.setState({ slugs: [] });
 });
 
 afterEach(() => {
@@ -80,7 +84,7 @@ describe("App welcome", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("[]", { status: 200 })));
 
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1, name: "¿Qué plan tienes hoy?" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "¿Qué plan tienes hoy?" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Ver todas sin filtrar" }));
     expect(await screen.findByRole("heading", { level: 1, name: "¿A qué playa voy hoy?" })).toBeTruthy();

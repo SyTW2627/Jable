@@ -11,9 +11,18 @@ preferencesRouter.use(requireAuth);
 const numberFields = ["maxWaveHeight", "maxWindSpeed", "minWaterTemperature"];
 const booleanFields = [
   "wantsCalmWater", "wantsSurf", "needsAccessible", "needsLifeguard",
-  "wantsNudism", "wantsBlueFlag", "wantsBeachBar",
+  "wantsNudism", "wantsBlueFlag", "wantsBeachBar", "needsParking", "needsDogs",
 ];
 const surfaces = ["SAND", "PEBBLES", "ROCK", "MIXED"];
+// Planes del recomendador (los define el cliente en plans.ts; aquí solo se aceptan estos)
+const planIds = ["calm", "surf", "kids", "accessible"];
+
+// Lista de planes conocidos y sin repetir
+function isPlanList(value: unknown): value is string[] {
+  return Array.isArray(value)
+    && value.every((plan) => typeof plan === "string" && planIds.includes(plan))
+    && new Set(value).size === value.length;
+}
 
 preferencesRouter.get("/", async (_req, res) => {
   const { userId } = res.locals.session as Session;
@@ -38,6 +47,8 @@ preferencesRouter.patch("/", async (req, res) => {
     } else if (booleanFields.includes(key) && typeof value === "boolean") {
       data[key] = value;
     } else if (key === "preferredSurface" && (value === null || surfaces.includes(value as string))) {
+      data[key] = value;
+    } else if (key === "plans" && isPlanList(value)) {
       data[key] = value;
     } else {
       res.status(400).json({ error: `Valor no válido para ${key}` });

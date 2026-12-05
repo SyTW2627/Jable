@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import {
-  Accessibility, Baby, Check, ChevronLeft, ChevronRight, CupSoda, Droplet, Flag, LifeBuoy, Lock, Sun, Waves, Wind,
+  Accessibility, Baby, Check, ChevronLeft, ChevronRight, CupSoda, Dog, Droplet, Flag, LifeBuoy, Lock, SquareParking, Sun,
+  Waves, Wind,
   type LucideIcon,
 } from "lucide-react";
 import IslandMap from "../components/IslandMap";
 import WavesBackground from "../components/WavesBackground";
 import { formatValue } from "../format";
-import { extras, plans, type ExtraId, type PlanId } from "../plans";
+import { featureOptions, plans, type FeatureField, type PlanId } from "../plans";
 import { useBeaches } from "../store/beaches";
 import { usePreferences } from "../store/preferences";
 import type { Beach } from "../types";
 
 const planIcons: Record<PlanId, LucideIcon> = { calm: Droplet, surf: Waves, kids: Baby, accessible: Accessibility };
-const extraIcons: Record<ExtraId, LucideIcon> = { lifeguard: LifeBuoy, blueFlag: Flag, beachBar: CupSoda, nudism: Sun };
+const featureIcons: Record<FeatureField, LucideIcon> = {
+  needsLifeguard: LifeBuoy, needsAccessible: Accessibility, needsParking: SquareParking, needsDogs: Dog,
+  wantsBlueFlag: Flag, wantsBeachBar: CupSoda, wantsNudism: Sun,
+};
 
 const STEPS = 2;
 
@@ -66,7 +70,9 @@ export default function Welcome() {
   const [step, setStep] = useState(1);
   const beaches = useBeaches((s) => s.beaches);
   const fetchBeaches = useBeaches((s) => s.fetchBeaches);
-  const { plans: chosenPlans, extras: chosenExtras, togglePlan, toggleExtra, clearPlans, finishOnboarding } = usePreferences();
+  // La bienvenida solo sale sin sesión: trabaja con las preferencias del navegador
+  const guest = usePreferences((s) => s.guest);
+  const { togglePlan, toggleField, clearPlans, finishOnboarding } = usePreferences.getState();
 
   // Las playas se piden ya aquí para pintarlas en la silueta
   useEffect(() => {
@@ -99,7 +105,7 @@ export default function Welcome() {
           <p className="mt-3 max-w-lg text-lg text-white/80">
             {step === 1
               ? "Elige uno o varios. Con eso ordenamos las playas según el mar de hoy."
-              : "El socorrista deja fuera las playas que no lo tienen. Lo demás sube en el ranking a las que lo tienen."}
+              : "Socorrista, acceso, aparcamiento y perros dejan fuera las playas que no los tienen. Lo demás sube en el ranking a las que lo tienen."}
           </p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -111,17 +117,17 @@ export default function Welcome() {
                     description={plan.description}
                     label={plan.label}
                     onToggle={() => togglePlan(plan.id)}
-                    selected={chosenPlans.includes(plan.id)}
+                    selected={guest.plans.includes(plan.id)}
                   />
                 ))
-              : extras.map((extra) => (
+              : featureOptions.map((option) => (
                   <Option
-                    key={extra.id}
-                    Icon={extraIcons[extra.id]}
-                    description={extra.description}
-                    label={extra.label}
-                    onToggle={() => toggleExtra(extra.id)}
-                    selected={chosenExtras.includes(extra.id)}
+                    key={option.field}
+                    Icon={featureIcons[option.field]}
+                    description={option.description}
+                    label={option.label}
+                    onToggle={() => toggleField(option.field)}
+                    selected={guest[option.field]}
                   />
                 ))}
           </div>

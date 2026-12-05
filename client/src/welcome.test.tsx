@@ -4,7 +4,7 @@ import { scoreLabel } from "./labels";
 import { projectToOutline } from "./tenerife-outline";
 import Welcome from "./pages/Welcome";
 import { useBeaches } from "./store/beaches";
-import { usePreferences } from "./store/preferences";
+import { emptyPreferences, usePreferences } from "./store/preferences";
 import type { Beach, Conditions } from "./types";
 
 function makeBeach(slug: string, current: Partial<Conditions> | null): Beach {
@@ -20,7 +20,7 @@ function makeBeach(slug: string, current: Partial<Conditions> | null): Beach {
 }
 
 beforeEach(() => {
-  usePreferences.setState({ plans: [], extras: [], onboarded: false });
+  usePreferences.setState({ guest: emptyPreferences, account: null, onboarded: false });
   // Ya cargadas: así la bienvenida no llama a la API
   useBeaches.setState({ beaches: [makeBeach("a", { windSpeed: 8, waveHeight: 0.4 }), makeBeach("b", { windSpeed: 12, waveHeight: 1.8 })] });
 });
@@ -45,7 +45,7 @@ describe("Welcome", () => {
     fireEvent.click(screen.getByRole("button", { name: /Socorrista/ }));
     fireEvent.click(screen.getByRole("button", { name: "Ver mis playas" }));
 
-    expect(usePreferences.getState()).toMatchObject({ plans: ["calm"], extras: ["lifeguard"], onboarded: true });
+    expect(usePreferences.getState()).toMatchObject({ guest: { plans: ["calm"], needsLifeguard: true }, onboarded: true });
   });
 
   it("goes back to the plans without losing them", () => {
@@ -58,12 +58,12 @@ describe("Welcome", () => {
   });
 
   it("can skip everything and show all beaches", () => {
-    usePreferences.setState({ plans: ["surf"] });
+    usePreferences.setState({ guest: { ...emptyPreferences, plans: ["surf"] } });
     render(<Welcome />);
 
     fireEvent.click(screen.getByRole("button", { name: "Ver todas sin filtrar" }));
 
-    expect(usePreferences.getState()).toMatchObject({ plans: [], extras: [], onboarded: true });
+    expect(usePreferences.getState()).toMatchObject({ guest: { plans: [] }, onboarded: true });
   });
 
   it("draws every beach on the island and sums up the sea right now", () => {

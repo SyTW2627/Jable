@@ -1,9 +1,10 @@
 import { Accessibility, Baby, Droplet, LogOut, Waves, X, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { AuthUser } from "../auth";
+import { initials } from "../labels";
 import { plans, type PlanId } from "../plans";
 import WavesBackground from "./WavesBackground";
-import { usePreferences } from "../store/preferences";
+import { useCurrentPreferences, usePreferences } from "../store/preferences";
 
 interface HeaderProps {
   user: AuthUser | null;
@@ -26,18 +27,9 @@ function today() {
   return new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 }
 
-// Iniciales para el avatar: "Ana López" → "AL"
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join("");
-}
 
 export default function Header({ user, onSignIn, onSignUp, onSignOut, compact = false }: HeaderProps) {
-  const selectedPlans = usePreferences((s) => s.plans);
+  const selectedPlans = useCurrentPreferences().plans;
   const togglePlan = usePreferences((s) => s.togglePlan);
 
   return (
@@ -51,10 +43,13 @@ export default function Header({ user, onSignIn, onSignUp, onSignOut, compact = 
 
         {user ? (
           <div className="flex items-center gap-3 text-sm">
-            <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ocean text-xs font-bold text-primary-dark">
-              {initials(user.name)}
-            </span>
-            <span className="hidden text-ocean sm:inline">Hola, {user.name}</span>
+            {/* Avatar y nombre: llevan al perfil */}
+            <Link aria-label="Mi perfil" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-white/10" to="/perfil">
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ocean text-xs font-bold text-primary-dark">
+                {initials(user.name)}
+              </span>
+              <span className="hidden text-ocean sm:inline">Hola, {user.name}</span>
+            </Link>
             <button
               className="flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-1.5 font-medium transition hover:bg-white/10"
               onClick={onSignOut}
