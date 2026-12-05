@@ -1,75 +1,81 @@
-# React + TypeScript + Vite
+# Cliente de Jable
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite + Tailwind 4. Cómo instalar y arrancar todo el proyecto está en el
+[README principal](../README.md). Para que la página tenga datos, el servidor tiene que estar
+arrancado (ver el [README del servidor](../server/README.md)).
 
-Currently, two official plugins are available:
+## Después de un `git pull`
+Si alguien ha subido cambios del cliente, ejecuta esto desde `client/` antes de `npm run dev`:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cd client
+npm install   # dependencias nuevas (si cambió package.json)
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Compara también tu `.env` con `.env.example`: si hay una variable nueva, añádela.
+Si el pull trae cambios del servidor, sigue también los pasos de su README
+(migraciones, `prisma generate` y `db seed`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Variables de entorno
+Copia `.env.example` como `.env`. El `.env` no se sube.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Variable | Para qué sirve |
+| --- | --- |
+| `VITE_CARTO_KEY` | Clave gratuita de CARTO para el mapa base. Sin ella el mapa sale con "API key required". Se pasa por privado |
+| `VITE_API_URL` | URL del servidor (`http://localhost:3000` si no se pone) |
+
+Vite incrusta estas variables al compilar: si cambias el `.env`, reinicia `npm run dev`.
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Arranca la web en http://localhost:5173 |
+| `npm test` | Tests unitarios y de componentes (Vitest + Testing Library, sin servidor ni base de datos) |
+| `npm run test:coverage` | Lo mismo con cobertura (informe en `coverage/index.html` y `coverage/lcov.info`) |
+| `npm run lint` | ESLint |
+| `npm run build` | Comprueba los tipos y compila a `dist/` |
+
+Los tests E2E con Selenium se ejecutan desde la raíz (`npm run test:e2e`), ver el README principal.
+
+## Estructura
 
 ```
+src/
+├── App.tsx            bienvenida la primera vez; después, las rutas (/, /playas/:slug y /perfil/:section?)
+├── main.tsx           monta la app dentro de BrowserRouter
+├── pages/             Mainpage, BeachPage (ficha), ProfilePage (perfil), Welcome (bienvenida), AuthPage (login)
+├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto, FavoriteButton,
+│                      ReportDialog (ventana para reportar) y BeachReports ("Lo que cuenta la gente")…
+├── store/             Zustand: beaches, session (usuario), preferences (navegador o cuenta), favorites y ranking
+├── api.ts             peticiones con sesión: preferencias, favoritas y reportes
+├── recommender.ts     puntuación de cada playa, con lo que restan los reportes vigentes (lógica pura, con tests)
+├── reports.ts         tipos de reporte: textos, iconos, duración y opciones de la ventana
+├── plans.ts           planes ("Bañarme tranquilo"…) e imprescindibles → preferencias
+├── forecast.ts        hora de Canarias, mejor franja del día y próximos días
+├── format.ts          números con coma decimal ("0,4"), "hace 35 min", "3 h 25 min" y hora de Canarias
+├── labels.ts          textos de puntuaciones, superficies y características
+└── tenerife-outline.ts  silueta de la isla (generada, no editar a mano)
+
+tests/                 tests unitarios y de componentes (Vitest), como en el servidor
+├── *.test.ts(x)       uno por módulo o pantalla (recommender, beachPage, profile…)
+└── store/             tests de los stores de Zustand
+```
+
+- Colores, fuentes y radios están en `@theme` dentro de `src/index.css` (Tailwind 4 no usa
+  `tailwind.config.js`). No se escriben colores a mano en los componentes.
+- `tenerife-outline.ts` se genera con `node scripts/tenerife-outline.mjs` a partir de
+  OpenStreetMap. Solo hace falta volver a ejecutarlo si se quiere cambiar el detalle de la silueta.
+- `public/photos/` guarda las fotos que no se pueden enlazar desde Wikimedia Commons
+  (con licencia libre y su crédito en el JSON de playas del servidor).
+
+## Tests
+
+- Van en `tests/`, fuera de `src/`, igual que en el servidor. Importan el código con `../src/...`.
+
+- Los componentes que tienen enlaces (`react-router`) se montan en los tests con `MemoryRouter`.
+- Los stores de Zustand son globales: cada archivo de test los reinicia en `afterEach`
+  (y limpia `localStorage`).
+- El mapa (`MapView`) se simula en los tests porque Leaflet necesita un navegador real;
+  lo prueban los E2E.
+- Si cambias un texto visible, actualiza en el mismo commit los tests que lo buscan.
