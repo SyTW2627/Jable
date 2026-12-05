@@ -42,18 +42,24 @@ Los tests E2E con Selenium se ejecutan desde la raíz (`npm run test:e2e`), ver 
 
 ```
 src/
-├── App.tsx            bienvenida la primera vez; después, las rutas (/ y /playas/:slug)
+├── App.tsx            bienvenida la primera vez; después, las rutas (/, /playas/:slug y /perfil/:section?)
 ├── main.tsx           monta la app dentro de BrowserRouter
 ├── pages/             Mainpage, BeachPage (ficha), ProfilePage (perfil), Welcome (bienvenida), AuthPage (login)
-├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto, FavoriteButton…
+├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto, FavoriteButton,
+│                      ReportDialog (ventana para reportar) y BeachReports ("Lo que cuenta la gente")…
 ├── store/             Zustand: beaches, session (usuario), preferences (navegador o cuenta), favorites y ranking
-├── api.ts             peticiones con sesión: preferencias y favoritas
-├── recommender.ts     puntuación de cada playa (lógica pura, con tests)
+├── api.ts             peticiones con sesión: preferencias, favoritas y reportes
+├── recommender.ts     puntuación de cada playa, con lo que restan los reportes vigentes (lógica pura, con tests)
+├── reports.ts         tipos de reporte: textos, iconos, duración y opciones de la ventana
 ├── plans.ts           planes ("Bañarme tranquilo"…) e imprescindibles → preferencias
 ├── forecast.ts        hora de Canarias, mejor franja del día y próximos días
-├── format.ts          números con coma decimal ("0,4")
+├── format.ts          números con coma decimal ("0,4"), "hace 35 min", "3 h 25 min" y hora de Canarias
 ├── labels.ts          textos de puntuaciones, superficies y características
 └── tenerife-outline.ts  silueta de la isla (generada, no editar a mano)
+
+tests/                 tests unitarios y de componentes (Vitest), como en el servidor
+├── *.test.ts(x)       uno por módulo o pantalla (recommender, beachPage, profile…)
+└── store/             tests de los stores de Zustand
 ```
 
 - Colores, fuentes y radios están en `@theme` dentro de `src/index.css` (Tailwind 4 no usa
@@ -64,6 +70,8 @@ src/
   (con licencia libre y su crédito en el JSON de playas del servidor).
 
 ## Tests
+
+- Van en `tests/`, fuera de `src/`, igual que en el servidor. Importan el código con `../src/...`.
 
 - Los componentes que tienen enlaces (`react-router`) se montan en los tests con `MemoryRouter`.
 - Los stores de Zustand son globales: cada archivo de test los reinicia en `afterEach`

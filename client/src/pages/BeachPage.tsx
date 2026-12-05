@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, Cloud, Navigation, Sun, Thermometer, Waves, Wind, type LucideIcon } from "lucide-react";
+import { ChevronLeft, Cloud, Megaphone, Navigation, Sun, Thermometer, Waves, Wind, type LucideIcon } from "lucide-react";
 import { Link, useParams } from "react-router";
 import type { AuthUser } from "../auth";
 import BeachPhoto from "../components/BeachPhoto";
+import BeachReports from "../components/BeachReports";
 import FavoriteButton from "../components/FavoriteButton";
 import { RecommendationPills } from "../components/BestOption";
 import Header from "../components/Header";
+import ReportDialog from "../components/ReportDialog";
 import WaveChart from "../components/WaveChart";
 import { formatValue } from "../format";
 import { bestWindow, compass, currentHour, hoursOfDay, localTime, nextDays, uvLevel } from "../forecast";
@@ -66,6 +68,8 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
   const [result, setResult] = useState<{ slug: string; hours: Conditions[] | null } | null>(null);
   const hours = result?.slug === slug ? result.hours ?? [] : [];
   const hoursError = result?.slug === slug && result.hours === null;
+  const [reporting, setReporting] = useState(false);
+  const [reportsVersion, setReportsVersion] = useState(0); // sube al publicar: la sección vuelve a pedirlos
 
   // Si se entra directamente por la URL, las playas aún no están cargadas
   useEffect(() => {
@@ -147,6 +151,18 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
               </a>
               <FavoriteButton slug={beach.slug} variant="full" />
             </div>
+            {/* Reportar: debajo de "Cómo llegar", no como botón flotante */}
+            <button
+              className="flex w-full items-center gap-3 rounded-jable border border-dashed border-primary/40 bg-surface px-4 py-3 text-left transition hover:bg-sand"
+              onClick={() => setReporting(true)}
+              type="button"
+            >
+              <Megaphone aria-hidden="true" className="shrink-0 text-coral" size={20} />
+              <span>
+                <span className="block font-bold text-foreground">Reportar cómo está</span>
+                <span className="block text-sm text-muted">Bandera, medusas, aparcamiento… Ayudas a quien viene detrás.</span>
+              </span>
+            </button>
           </div>
         </section>
 
@@ -174,6 +190,8 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
             ))}
           </dl>
         </section>
+
+        <BeachReports slug={beach.slug} version={reportsVersion} />
 
         {/* Curva de oleaje del día */}
         <section aria-labelledby="mar-hoy">
@@ -236,6 +254,18 @@ export default function BeachPage({ user, onSignIn, onSignUp, onSignOut }: Beach
             ))}
           </dl>
         </section>
+
+        {reporting && (
+          <ReportDialog
+            beachName={beach.name}
+            onClose={() => setReporting(false)}
+            onPublished={() => {
+              setReportsVersion((v) => v + 1);
+              void fetchBeaches(); // el ranking y la puntuación de la ficha lo tienen en cuenta
+            }}
+            slug={beach.slug}
+          />
+        )}
 
         <footer className="border-t border-line pt-4 text-xs text-muted">
           Condiciones: Open-Meteo Marine y Weather (DWD). Cada valor es una estimación de unos 5 km alrededor de la playa.

@@ -4,18 +4,19 @@ import {
   Thermometer, UserRound, Waves, Wind, type LucideIcon,
 } from "lucide-react";
 import { Link, Navigate, NavLink, useParams } from "react-router";
-import type { SavedPreferences } from "../api";
+import { getMyReports, type SavedPreferences } from "../api";
 import type { AuthUser } from "../auth";
 import FavoriteButton from "../components/FavoriteButton";
 import Header from "../components/Header";
-import { formatValue } from "../format";
+import { formatValue, timeAgo, timeLeft } from "../format";
 import { initials, scoreLabel } from "../labels";
 import { featureOptions, plans, preferencesFromPlans, type FeatureField, type PlanId } from "../plans";
+import { reportIcons, reportLabel } from "../reports";
 import { DEFAULT_MAX_WAVES, DEFAULT_MAX_WIND, DEFAULT_MIN_WATER, rankBeaches, score } from "../recommender";
 import { useBeaches } from "../store/beaches";
 import { useFavorites } from "../store/favorites";
 import { useEffectivePreferences, usePreferences } from "../store/preferences";
-import type { Beach, Preferences } from "../types";
+import type { Beach, MyReport, Preferences } from "../types";
 
 interface ProfilePageProps {
   user: AuthUser | null;
@@ -239,15 +240,84 @@ function FavoritesSection({ favorites, preferences }: { favorites: Beach[]; pref
   );
 }
 
-function ReportsSection() {
+// Reportes propios: null = cargando, "error" = no se pudieron pedir
+type MyReports = MyReport[] | null | "error";
+
+function ReportsSection({ reports }: { reports: MyReports }) {
+  const now = new Date();
   return (
     <>
       <h1 className="font-serif text-4xl text-foreground md:text-5xl">Mis reportes</h1>
-      <p className="mt-6 max-w-xl rounded-jable bg-sand p-6 text-foreground">
-        <strong>Próximamente.</strong> Aquí verás los reportes que envíes sobre el estado de las playas
-        (bandera, medusas, aparcamiento…) y cuántas personas los han encontrado útiles.
-      </p>
+      <p className="mt-3 text-muted">Los últimos que has enviado. Los caducados ya no se ven en la playa.</p>
+      {reports === "error" && <p className="mt-8 text-danger">No se pudieron cargar tus reportes.</p>}
+      {reports === null && <p className="mt-8 text-muted">Cargando…</p>}
+      {Array.isArray(reports) && reports.length === 0 && (
+        <p className="mt-8 text-muted">
+          Aún no has enviado reportes. En la ficha de una playa, pulsa «Reportar cómo está».
+        </p>
+      )}
+      {Array.isArray(reports) && reports.length > 0 && (
+        <ul className="mt-6 space-y-3">
+          {reports.map((report) => {
+            const { Icon, color } = reportIcons[report.type];
+            const active = new Date(report.expiresAt) > now;
+            return (
+              <li key={report.id} className="flex gap-4 rounded-jable bg-surface p-4 shadow-jable-card">
+                <Icon aria-hidden="true" className={`mt-0.5 shrink-0 ${color}`} size={22} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold text-foreground">
+                    {reportLabel(report.type, report.level)} en{" "}
+                    <Link className="text-primary hover:underline" to={`/playas/${report.beach.slug}`}>{report.beach.name}</Link>
+                  </p>
+                  {report.comment && <p className="mt-1 text-foreground">{report.comment}</p>}
+                  <p className="mt-1 text-sm text-muted">
+                    {timeAgo(report.createdAt, now)}. {active ? `Caduca en ${timeLeft(report.expiresAt, now)}` : "Caducado"}.
+                    {" "}Útil para {report.usefulCount} {report.usefulCount === 1 ? "persona" : "personas"}.
+                  </p>
+                </div>
+                <span className={`h-fit shrink-0 rounded-full px-3 py-1 text-xs font-bold ${active ? "bg-success/15 text-foreground" : "bg-sand text-muted"}`}>
+                  {active ? "Vigente" : "Caducado"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
+  );
+}
+
+// Tarjeta "Tus reportes" de la columna derecha: enviados, veces útiles y el último
+function ReportsCard({ reports }: { reports: MyReports }) {
+  const list = Array.isArray(reports) ? reports : [];
+  const [last] = list;
+  const useful = list.reduce((sum, r) => sum + r.usefulCount, 0);
+  return (
+    <section aria-labelledby="tus-reportes" className="rounded-jable bg-sand p-5">
+      <h2 className="font-serif text-2xl text-foreground" id="tus-reportes">Tus reportes</h2>
+      {list.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">Aún no has enviado reportes.</p>
+      ) : (
+        <>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <div>
+              <dt className="text-xs text-muted">Enviados</dt>
+              <dd className="font-mono text-2xl text-primary">{list.length}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Veces útiles</dt>
+              <dd className="font-mono text-2xl text-primary">{useful}</dd>
+            </div>
+          </dl>
+          {last && (
+            <p className="mt-3 text-sm text-foreground">
+              El último: {reportLabel(last.type, last.level).toLowerCase()} en {last.beach.name}, {timeAgo(last.createdAt)}.
+            </p>
+          )}
+          <Link className="mt-3 inline-block text-sm font-bold text-primary hover:underline" to="/perfil/reportes">Ver todos</Link>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -292,10 +362,22 @@ export default function ProfilePage({ user, onSignIn, onSignUp, onSignOut }: Pro
   // Borrador de las preferencias: null mientras no se toque nada
   const [draft, setDraft] = useState<SavedPreferences | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [myReports, setMyReports] = useState<MyReports>(null);
 
   useEffect(() => {
     if (beaches.length === 0) void fetchBeaches();
   }, [beaches.length, fetchBeaches]);
+
+  // Reportes propios (para "Mis reportes" y la tarjeta "Tus reportes")
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId === undefined) return;
+    let cancelled = false;
+    getMyReports()
+      .then((reports) => { if (!cancelled) setMyReports(reports); })
+      .catch(() => { if (!cancelled) setMyReports("error"); });
+    return () => { cancelled = true; };
+  }, [userId]);
 
   const header = <Header compact onSignIn={onSignIn} onSignOut={onSignOut} onSignUp={onSignUp} user={user} />;
 
@@ -379,7 +461,7 @@ export default function ProfilePage({ user, onSignIn, onSignUp, onSignOut }: Pro
         {/* Centro: la sección elegida */}
         <div className="min-w-0">
           {section === "favoritas" && <FavoritesSection favorites={favorites} preferences={savedPreferences} />}
-          {section === "reportes" && <ReportsSection />}
+          {section === "reportes" && <ReportsSection reports={myReports} />}
           {section === "cuenta" && <AccountSection onSignOut={onSignOut} user={user} />}
           {!section && (
             <PreferencesSection
@@ -433,10 +515,7 @@ export default function ProfilePage({ user, onSignIn, onSignUp, onSignOut }: Pro
             )}
           </section>
 
-          <section aria-labelledby="tus-reportes" className="rounded-jable bg-sand p-5">
-            <h2 className="font-serif text-2xl text-foreground" id="tus-reportes">Tus reportes</h2>
-            <p className="mt-2 text-sm text-muted">Próximamente: los reportes que envíes sobre el estado de las playas.</p>
-          </section>
+          <ReportsCard reports={myReports} />
         </aside>
       </main>
     </div>
