@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { preferencesFromPlans } from "./plans";
-import { defaultPreferences } from "./recommender";
+import { preferencesFromPlans } from "../src/plans";
+import { defaultPreferences } from "../src/recommender";
 
 describe("preferencesFromPlans", () => {
   it("returns the default preferences when no plan is chosen", () => {
