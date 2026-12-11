@@ -227,6 +227,13 @@ describe("BeachPhoto", () => {
     expect(screen.getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe(withPhoto.photoLicenseUrl);
   });
 
+  it("loads uploaded photos from the API and shows no credit without an author", () => {
+    render(<BeachPhoto beach={{ ...beach, photoUrl: "/uploads/abc.jpg" }} />);
+
+    expect(screen.getByRole("img", { name: "Playa Playa de ejemplo" }).getAttribute("src")).toBe("http://localhost:3000/uploads/abc.jpg");
+    expect(screen.queryByText(/Foto:/)).toBeNull();
+  });
+
   it("draws nothing when the beach has no photo", () => {
     const { container } = render(<BeachPhoto beach={beach} />);
     expect(container.innerHTML).toBe("");

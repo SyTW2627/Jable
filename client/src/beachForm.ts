@@ -30,7 +30,7 @@ export const yesNoFields = [
 
 type YesNoField = (typeof yesNoFields)[number]["field"];
 const textFields = ["name", "municipality", "osmId", "photoUrl", "photoAuthor", "photoLicense", "photoLicenseUrl", "photoSource"] as const;
-const numberFields = ["latitude", "longitude", "marineLatitude", "marineLongitude", "orientation"] as const;
+const numberFields = ["latitude", "longitude", "orientation"] as const;
 const optionFields = ["island", "surface", "waterQuality"] as const;
 
 type FormField = (typeof textFields)[number] | (typeof numberFields)[number] | (typeof optionFields)[number] | YesNoField;

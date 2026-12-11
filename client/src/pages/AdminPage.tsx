@@ -8,6 +8,7 @@ import {
 } from "../beachForm";
 import Header from "../components/Header";
 import LocationPicker from "../components/LocationPicker";
+import PhotoDrop from "../components/PhotoDrop";
 import { surfaceLabels, waterQualityLabels } from "../labels";
 import { useBeaches } from "../store/beaches";
 import type { AdminBeach } from "../types";
@@ -128,13 +129,6 @@ function BeachEditor({ original, onSaved }: { original?: AdminBeach; onSaved: (b
         <Field hint="Grados hacia donde mira la playa: 0 norte, 90 este, 180 sur, 270 oeste. Vacío si no se sabe" label="Orientación">
           <input className={inputClass} inputMode="numeric" onChange={set("orientation")} value={form.orientation} />
         </Field>
-        <div className="hidden sm:block" />
-        <Field hint="Opcional: un punto un poco mar adentro para pedir el oleaje si en la orilla no hay datos" label="Latitud del punto de oleaje">
-          <input className={inputClass} inputMode="decimal" onChange={set("marineLatitude")} value={form.marineLatitude} />
-        </Field>
-        <Field label="Longitud del punto de oleaje">
-          <input className={inputClass} inputMode="decimal" onChange={set("marineLongitude")} value={form.marineLongitude} />
-        </Field>
       </Section>
 
       <Section title="Características">
@@ -163,11 +157,14 @@ function BeachEditor({ original, onSaved }: { original?: AdminBeach; onSaved: (b
 
       <Section title="Foto">
         <p className="text-sm text-muted sm:col-span-2">
-          Solo fotos con licencia libre (por ejemplo, de Wikimedia Commons). La ficha muestra el autor y la licencia con sus enlaces.
+          Una foto propia o con licencia libre. Si no es tuya, indica el autor y la licencia: la ficha muestra el crédito con sus enlaces.
         </p>
         <div className="sm:col-span-2">
-          <Field hint="https://… o /photos/… si está en client/public/photos" label="Dirección de la foto">
-            <input className={inputClass} onChange={set("photoUrl")} value={form.photoUrl} />
+          <PhotoDrop onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} value={form.photoUrl} />
+        </div>
+        <div className="sm:col-span-2">
+          <Field hint="Para enlazar una foto de Wikimedia Commons en lugar de subirla" label="O la dirección de la foto">
+            <input className={inputClass} onChange={set("photoUrl")} placeholder="https://commons.wikimedia.org/wiki/Special:FilePath/…" value={form.photoUrl} />
           </Field>
         </div>
         <Field label="Autor">

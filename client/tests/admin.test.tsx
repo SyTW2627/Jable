@@ -154,3 +154,52 @@ describe("AdminPage", () => {
     expect(within(list).queryByRole("link")).toBeNull();
   });
 });
+
+describe("photo of the beach", () => {
+  const photo = () => new File([new Uint8Array([0xff, 0xd8, 0xff])], "playa.jpg", { type: "image/jpeg" });
+
+  it("uploads the chosen file and shows it, and the URL goes with the beach", async () => {
+    const fetchMock = stubApi({ "POST /admin/photos": { status: 201, body: { url: "/uploads/abc.jpg" } } });
+    renderAdmin();
+
+    fireEvent.change(screen.getByLabelText("Elegir foto"), { target: { files: [photo()] } });
+
+    const preview = await screen.findByRole("img", { name: "Foto de la playa" });
+    expect(preview.getAttribute("src")).toBe("http://localhost:3000/uploads/abc.jpg");
+    const upload = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/admin/photos"));
+    expect(upload?.[1]?.headers).toMatchObject({ "Content-Type": "image/jpeg" });
+    expect((screen.getByLabelText("O la dirección de la foto") as HTMLInputElement).value).toBe("/uploads/abc.jpg");
+
+    fireEvent.click(screen.getByRole("button", { name: "Quitar" }));
+    expect(screen.queryByRole("img", { name: "Foto de la playa" })).toBeNull();
+  });
+
+  it("accepts a photo dropped on the zone", async () => {
+    stubApi({ "POST /admin/photos": { status: 201, body: { url: "/uploads/abc.jpg" } } });
+    renderAdmin();
+    const zone = screen.getByRole("button", { name: /Arrastra una foto aquí/ });
+
+    fireEvent.dragOver(zone);
+    fireEvent.drop(zone, { dataTransfer: { files: [photo()] } });
+
+    expect(await screen.findByRole("img", { name: "Foto de la playa" })).toBeTruthy();
+  });
+
+  it("rejects other files and photos over 5 MB before uploading, and shows upload errors", async () => {
+    const fetchMock = stubApi({ "POST /admin/photos": { status: 400, body: { error: "El archivo tiene que ser una foto JPG, PNG o WebP" } } });
+    renderAdmin();
+    const choose = screen.getByLabelText("Elegir foto");
+
+    fireEvent.change(choose, { target: { files: [new File(["hola"], "notas.txt", { type: "text/plain" })] } });
+    expect(screen.getByRole("alert").textContent).toBe("Tiene que ser una foto JPG, PNG o WebP");
+
+    const big = photo();
+    Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
+    fireEvent.change(choose, { target: { files: [big] } });
+    expect(screen.getByRole("alert").textContent).toBe("La foto puede ocupar como mucho 5 MB");
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining("/admin/photos"), expect.anything());
+
+    fireEvent.change(choose, { target: { files: [photo()] } });
+    expect(await screen.findByText("El archivo tiene que ser una foto JPG, PNG o WebP")).toBeTruthy();
+  });
+});

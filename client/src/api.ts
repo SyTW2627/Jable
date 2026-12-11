@@ -100,3 +100,14 @@ export async function createBeach(data: Record<string, unknown>): Promise<AdminB
 export async function updateBeach(slug: string, changes: Record<string, unknown>): Promise<AdminBeach> {
   return (await call(`/admin/beaches/${encodeURIComponent(slug)}`, { method: "PATCH", body: JSON.stringify(changes) })).json();
 }
+
+// Sube una foto (el archivo tal cual, sin formulario multipart) y devuelve su dirección ("/uploads/….jpg")
+export async function uploadPhoto(file: File): Promise<string> {
+  const response = await call("/admin/photos", { method: "POST", body: file, headers: { "Content-Type": file.type } });
+  return ((await response.json()) as { url: string }).url;
+}
+
+// Las fotos subidas desde el panel están en el servidor de la API, no en el del cliente
+export function photoSrc(url: string) {
+  return url.startsWith("/uploads/") ? `${API_URL}${url}` : url;
+}
