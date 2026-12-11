@@ -4,7 +4,7 @@ Aplicación web de playas de Canarias que recomienda a qué playa ir según las
 condiciones reales (oleaje, viento, temperatura del agua, UV) y las preferencias
 de cada usuario. Los usuarios también pueden consultar el estado de las playas,
 hacer búsquedas y publicar reportes y comentarios. El desarrollo se centra
-inicialmente en Tenerife..
+inicialmente en Tenerife.
 
 > 🚧 **En desarrollo** — iteración 1: modelo de datos.
 
