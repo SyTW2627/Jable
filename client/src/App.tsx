@@ -4,6 +4,7 @@ import AuthPage from './pages/AuthPage';
 import Welcome from './pages/Welcome';
 import BeachPage from './pages/BeachPage';
 import ProfilePage from './pages/ProfilePage';
+import AdminPage from './pages/AdminPage';
 import { Navigate, Route, Routes } from 'react-router';
 import { usePreferences } from './store/preferences';
 import { useSession } from './store/session';
@@ -41,6 +42,8 @@ function App() {
         <Route element={<Mainpage {...session} />} path="/" />
         <Route element={<BeachPage {...session} />} path="/playas/:slug" />
         <Route element={<ProfilePage {...session} />} path="/perfil/:section?" />
+        <Route element={<AdminPage {...session} />} path="/admin" />
+        <Route element={<AdminPage {...session} />} path="/admin/playas/:slug" />
         <Route element={<Navigate replace to="/" />} path="*" />
       </Routes>
       {authMode && (

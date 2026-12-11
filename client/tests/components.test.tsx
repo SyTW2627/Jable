@@ -99,6 +99,14 @@ describe("client components", () => {
     expect(onSignOut).toHaveBeenCalledOnce();
   });
 
+  it("shows the admin panel link only to administrators", () => {
+    const { rerender } = render(<Header user={user} onSignIn={vi.fn()} onSignUp={vi.fn()} onSignOut={vi.fn()} />);
+    expect(screen.queryByRole("link", { name: "Administrar" })).toBeNull();
+
+    rerender(<Header user={{ ...user, role: "ADMIN" }} onSignIn={vi.fn()} onSignUp={vi.fn()} onSignOut={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Administrar" }).getAttribute("href")).toBe("/admin");
+  });
+
   it("renders empty and selected beach details, including missing values", () => {
     const { rerender } = render(<BeachDetails />);
     expect(screen.getByText("Selecciona una playa en el listado o en el mapa para ver sus detalles.")).toBeTruthy();

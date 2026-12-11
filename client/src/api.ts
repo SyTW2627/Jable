@@ -1,6 +1,6 @@
-// Peticiones a la API con la cookie de sesión (preferencias, favoritas y reportes).
+// Peticiones a la API con la cookie de sesión (preferencias, favoritas, reportes y panel de administración).
 // Como en auth.ts: credentials "include" para que el navegador envíe la cookie de sesión.
-import type { MyReport, Preferences, Report, ReportType } from "./types";
+import type { AdminBeach, MyReport, Preferences, Report, ReportType } from "./types";
 import type { PlanId } from "./plans";
 import { defaultPreferences } from "./recommender";
 
@@ -85,4 +85,18 @@ export async function deleteReport(id: number) {
 
 export async function getMyReports(): Promise<MyReport[]> {
   return (await call("/reports/mine")).json();
+}
+
+// Panel de administración (solo ADMIN). La playa completa, con osmId, isla y punto de oleaje
+export async function getAdminBeach(slug: string): Promise<AdminBeach> {
+  return (await call(`/beaches/${encodeURIComponent(slug)}`)).json();
+}
+
+export async function createBeach(data: Record<string, unknown>): Promise<AdminBeach> {
+  return (await call("/admin/beaches", { method: "POST", body: JSON.stringify(data) })).json();
+}
+
+// Solo los campos que cambian
+export async function updateBeach(slug: string, changes: Record<string, unknown>): Promise<AdminBeach> {
+  return (await call(`/admin/beaches/${encodeURIComponent(slug)}`, { method: "PATCH", body: JSON.stringify(changes) })).json();
 }

@@ -98,3 +98,15 @@ export interface Beach {
   current: Conditions | null; // condiciones de esta hora (null si aún no hay datos)
   reports: ReportSummary[];   // reportes vigentes, del más reciente al más antiguo
 }
+
+export type Island =
+  | "TENERIFE" | "GRAN_CANARIA" | "LANZAROTE" | "FUERTEVENTURA" | "LA_PALMA" | "LA_GOMERA" | "EL_HIERRO" | "LA_GRACIOSA";
+
+// Una playa completa tal como está en la BD (GET /beaches/:slug y respuestas de /admin/beaches).
+// La usa el panel de administración, que también edita el osmId, la isla y el punto de oleaje
+export interface AdminBeach extends Omit<Beach, "current" | "reports"> {
+  osmId: string;
+  island: Island;
+  marineLatitude: number | null;
+  marineLongitude: number | null;
+}
