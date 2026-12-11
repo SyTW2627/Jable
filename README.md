@@ -187,22 +187,18 @@ acceso al repositorio para consultar los reportes.
 
 ### Análisis de calidad con SonarCloud
 
-El workflow ejecuta el análisis de SonarCloud después de que pasen los jobs de
-servidor, cliente y E2E, y espera el resultado del Quality Gate. En **Settings →
-Secrets and variables → Actions** del repositorio, configura:
+SonarCloud analiza el repositorio con su **análisis automático** (*Automatic
+Analysis*), que la organización de la asignatura tiene activado: cada push a
+`main` (y cada PR) se analiza sin pasar por GitHub Actions, igual que en los
+demás grupos. Por eso el workflow no tiene un job de Sonar: con el análisis
+automático activado, SonarCloud rechaza los análisis lanzados desde el CI.
 
-- Secreto `SONAR_TOKEN`: token de análisis de SonarCloud.
-- Variable `SONAR_ORGANIZATION`: clave de la organización en SonarCloud.
-- Variable `SONAR_PROJECT_KEY`: clave exacta del proyecto.
+La configuración está en `.sonarcloud.properties` (la que lee el análisis
+automático): qué carpetas son código, cuáles son tests y qué se excluye
+(por ejemplo, el cliente de Prisma generado). El análisis automático no importa
+la cobertura; la cobertura se mide con Coveralls.
 
-Los análisis en PRs de forks se omiten porque GitHub no expone secretos a esos
-workflows.
-
-> **Estado actual:** el proyecto de SonarCloud pertenece a la organización de la
-> asignatura y tiene activado el *Automatic Analysis*, que no podemos desactivar
-> sin permisos de administración (solicitados al profesor). Mientras tanto, el
-> análisis desde el CI falla y el job lleva `continue-on-error: true` para no poner
-> el CI en rojo. SonarCloud analiza automáticamente la rama `main`.
+Resultados: [SyTW2627_Jable en SonarCloud](https://sonarcloud.io/project/overview?id=SyTW2627_Jable).
 
 ### Ramas
 - `main`: solo versiones entregadas. Se actualiza desde `dev` al cerrar cada
