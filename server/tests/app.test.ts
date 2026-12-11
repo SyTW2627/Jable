@@ -3,6 +3,14 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { readdir, rm } from "node:fs/promises";
+
+// Las fotos subidas en los tests van a una carpeta temporal (antes de importar la app, que sirve /uploads)
+const uploads = vi.hoisted(() => {
+  const dir = `${process.env.TMPDIR ?? "/tmp"}/jable-test-uploads-${process.pid}`;
+  process.env.UPLOADS_DIR = dir;
+  return { dir };
+});
 
 const mocks = vi.hoisted(() => ({
   refreshConditions: vi.fn(),
@@ -77,6 +85,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await rm(uploads.dir, { recursive: true, force: true });
   await new Promise<void>((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
   });
@@ -682,5 +691,42 @@ describe("admin routes", () => {
     expect(missing.response.status).toBe(404);
     expect(invalid.response.status).toBe(400);
     expect(mocks.prisma.beach.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("photo uploads", () => {
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100)]);
+  const upload = (body: Buffer, type: string, role = "ADMIN") =>
+    request("/admin/photos", { method: "POST", headers: { "Content-Type": type, Cookie: authCookie(role) }, body: new Uint8Array(body) });
+
+  it("saves a photo with a random name and serves it", async () => {
+    const { response, body } = await upload(jpeg, "image/jpeg");
+
+    expect(response.status).toBe(201);
+    expect(body.url).toMatch(/^\/uploads\/[0-9a-f-]{36}\.jpg$/);
+    expect(await readdir(uploads.dir)).toContain(body.url.split("/")[2]);
+
+    const served = await fetch(`${baseUrl}${body.url}`);
+    expect(served.status).toBe(200);
+    expect(Buffer.from(await served.arrayBuffer()).equals(jpeg)).toBe(true);
+  });
+
+  it("decides the type by the file's bytes, not by what the browser says", async () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    const webp = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBP")]);
+
+    expect((await upload(png, "image/jpeg")).body.url).toMatch(/\.png$/);
+    expect((await upload(webp, "image/webp")).body.url).toMatch(/\.webp$/);
+    expect((await upload(Buffer.from("<script>alert(1)</script>"), "image/png")).response.status).toBe(400);
+    expect((await upload(jpeg, "text/plain")).response.status).toBe(400);
+  });
+
+  it("rejects photos over 5 MB and users who are not administrators", async () => {
+    const big = Buffer.concat([jpeg, Buffer.alloc(5 * 1024 * 1024)]);
+    const tooBig = await upload(big, "image/jpeg");
+
+    expect(tooBig.response.status).toBe(413);
+    expect(tooBig.body.error).toMatch(/5 MB/);
+    expect((await upload(jpeg, "image/jpeg", "USER")).response.status).toBe(403);
   });
 });

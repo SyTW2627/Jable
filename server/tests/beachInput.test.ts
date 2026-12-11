@@ -32,6 +32,7 @@ describe("parseBeach", () => {
     expect(parseBeach({ ...minimum, latitude: -16.7, longitude: 28.1 }, false)).toHaveProperty("error");
     expect(parseBeach({ latitude: "28.1" }, true)).toHaveProperty("error");
     expect(parseBeach({ longitude: -12 }, true)).toHaveProperty("error");
+    expect(parseBeach({ marineLatitude: 28.0 }, true)).toEqual({ error: "Campo no permitido: marineLatitude" });
   });
 
   it("allows null (we don't know) in the features but not in the required fields", () => {
@@ -53,6 +54,7 @@ describe("parseBeach", () => {
     expect(parseBeach({ photoUrl: "foto.jpg" }, true)).toHaveProperty("error");
     expect(parseBeach({ island: "LA_GOMERA", orientation: 0, surface: "SAND", waterQuality: "GOOD" }, true))
       .toEqual({ data: { island: "LA_GOMERA", orientation: 0, surface: "SAND", waterQuality: "GOOD" } });
+    expect(parseBeach({ photoUrl: "/uploads/3f2a.jpg" }, true)).toHaveProperty("data");
     expect(parseBeach({ photoUrl: "/photos/playa.jpg", photoLicenseUrl: "https://creativecommons.org/licenses/by/4.0/" }, true))
       .toHaveProperty("data");
   });
@@ -63,10 +65,4 @@ describe("parseBeach", () => {
     expect(parseBeach({ osmId: "way/123" }, true)).toEqual({ error: "El identificador de OpenStreetMap no se puede cambiar" });
   });
 
-  it("needs both coordinates of the wave point, or none", () => {
-    expect(parseBeach({ marineLatitude: 28.0 }, true)).toHaveProperty("error");
-    expect(parseBeach({ marineLatitude: 28.0, marineLongitude: null }, true)).toHaveProperty("error");
-    expect(parseBeach({ marineLatitude: 28.0, marineLongitude: -16.8 }, true)).toHaveProperty("data");
-    expect(parseBeach({ marineLatitude: null, marineLongitude: null }, true)).toHaveProperty("data");
-  });
 });

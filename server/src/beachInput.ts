@@ -19,8 +19,6 @@ const fieldTypes = {
   island: "island",
   latitude: "latitude",
   longitude: "longitude",
-  marineLatitude: "optionalLatitude",
-  marineLongitude: "optionalLongitude",
   orientation: "orientation",
   surface: "surface",
   waterQuality: "waterQuality",
@@ -50,8 +48,7 @@ const MAX_TEXT = 120;
 
 const labels: Record<Field, string> = {
   name: "El nombre", municipality: "El municipio", osmId: "El identificador de OpenStreetMap", island: "La isla",
-  latitude: "La latitud", longitude: "La longitud", marineLatitude: "La latitud del punto de oleaje",
-  marineLongitude: "La longitud del punto de oleaje", orientation: "La orientación", surface: "El tipo de arena",
+  latitude: "La latitud", longitude: "La longitud", orientation: "La orientación", surface: "El tipo de arena",
   waterQuality: "La calidad del agua", hasLifeguard: "Socorrista", isAccessible: "Acceso adaptado",
   calmWater: "Agua tranquila", surfSpot: "Surf", nudism: "Nudismo", hasParking: "Aparcamiento",
   hasShowers: "Duchas", hasBeachBar: "Chiringuito", allowsDogs: "Perros", blueFlag: "Bandera azul",
@@ -89,13 +86,11 @@ function check(field: Field, value: unknown): { value: unknown } | { error: stri
       if (!ISLANDS.includes(value as Island)) return { error: `${label} no es válida` };
       return { value };
     case "latitude":
-    case "optionalLatitude":
       if (!isNumber(value) || value < CANARIAS.minLat || value > CANARIAS.maxLat) {
         return { error: `${label} debe estar entre ${CANARIAS.minLat} y ${CANARIAS.maxLat} (Canarias)` };
       }
       return { value };
     case "longitude":
-    case "optionalLongitude":
       if (!isNumber(value) || value < CANARIAS.minLon || value > CANARIAS.maxLon) {
         return { error: `${label} debe estar entre ${CANARIAS.minLon} y ${CANARIAS.maxLon} (Canarias)` };
       }
@@ -115,9 +110,9 @@ function check(field: Field, value: unknown): { value: unknown } | { error: stri
       if (typeof value !== "boolean") return { error: `${label}: el valor debe ser sí, no o "no lo sabemos"` };
       return { value };
     case "photoUrl":
-      // Commons (https://…) o una foto propia en client/public/photos (/photos/…)
-      if (typeof value !== "string" || !(isUrl(value) || /^\/photos\/\S+$/.test(value))) {
-        return { error: `${label} debe empezar por https:// o /photos/` };
+      // Commons (https://…), una foto de client/public/photos (/photos/…) o una subida desde el panel (/uploads/…)
+      if (typeof value !== "string" || !(isUrl(value) || /^\/(photos|uploads)\/\S+$/.test(value))) {
+        return { error: `${label} debe empezar por https://, /photos/ o /uploads/` };
       }
       return { value };
     case "url":
@@ -162,13 +157,6 @@ export function parseBeach(body: unknown, partial: boolean):
     const result = check(key as Field, value);
     if ("error" in result) return result;
     data[key] = result.value;
-  }
-
-  // El punto de oleaje va completo o no va
-  const hasMarineLat = data.marineLatitude !== undefined && data.marineLatitude !== null;
-  const hasMarineLon = data.marineLongitude !== undefined && data.marineLongitude !== null;
-  if ((data.marineLatitude !== undefined || data.marineLongitude !== undefined) && hasMarineLat !== hasMarineLon) {
-    return { error: "El punto de oleaje necesita latitud y longitud (o ninguna de las dos)" };
   }
 
   if (partial && Object.keys(data).length === 0) return { error: "No hay cambios que guardar" };

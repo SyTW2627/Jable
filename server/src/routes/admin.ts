@@ -1,9 +1,10 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import { prisma } from "../db.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { parseBeach, slugify } from "../beachInput.js";
 import { refreshConditions } from "../conditions/refresh.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { imageType, MAX_PHOTO_BYTES, savePhoto } from "../uploads.js";
 
 export const adminRouter = Router();
 
@@ -65,8 +66,29 @@ adminRouter.patch("/beaches/:slug", async (req, res) => {
   }
 
   const updated = await prisma.beach.update({ where: { id: beach.id }, data: parsed.data as Prisma.BeachUpdateInput });
-  // Si se movió la playa o su punto de oleaje, sus condiciones ya no valen: se vuelven a pedir
-  const moved = ["latitude", "longitude", "marineLatitude", "marineLongitude"].some((key) => key in parsed.data);
+  // Si se movió la playa, sus condiciones ya no valen: se vuelven a pedir
+  const moved = "latitude" in parsed.data || "longitude" in parsed.data;
   if (moved) refreshInBackground();
   res.json(updated);
+});
+
+// Subir una foto: el cuerpo es la imagen tal cual (Content-Type image/jpeg, image/png o image/webp),
+// sin formularios multipart ni librerías: express.raw la recibe como Buffer.
+// Responde con su dirección, que el panel guarda después en photoUrl al guardar la playa
+const readImage = express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: MAX_PHOTO_BYTES });
+
+adminRouter.post("/photos", (req, res, next) => {
+  readImage(req, res, (error?: unknown) => {
+    if (error) res.status(413).json({ error: "La foto puede ocupar como mucho 5 MB" });
+    else next();
+  });
+}, async (req, res) => {
+  // Si el Content-Type no es de imagen, express.raw no lee el cuerpo y req.body no es un Buffer
+  const data = Buffer.isBuffer(req.body) ? req.body : null;
+  const type = data ? imageType(data) : null;
+  if (!data || !type) {
+    res.status(400).json({ error: "El archivo tiene que ser una foto JPG, PNG o WebP" });
+    return;
+  }
+  res.status(201).json({ url: await savePhoto(data, type) });
 });
