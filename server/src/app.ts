@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth.js";
 import { preferencesRouter } from "./routes/preferences.js";
 import { favoritesRouter } from "./routes/favorites.js";
 import { reportsRouter } from "./routes/reports.js";
+import { adminRouter } from "./routes/admin.js";
 
 
 export const app = express();
@@ -28,3 +29,5 @@ app.use("/preferences", preferencesRouter);
 app.use("/favorites", favoritesRouter);
 
 app.use("/reports", reportsRouter);
+
+app.use("/admin", adminRouter);
