@@ -1,4 +1,4 @@
-import { Accessibility, Baby, Droplet, LogOut, Waves, X, type LucideIcon } from "lucide-react";
+import { Accessibility, Baby, Droplet, LogOut, Settings, Waves, X, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { AuthUser } from "../auth";
 import { initials } from "../labels";
@@ -43,6 +43,14 @@ export default function Header({ user, onSignIn, onSignUp, onSignOut, compact = 
 
         {user ? (
           <div className="flex items-center gap-3 text-sm">
+            {/* Solo los administradores ven el panel */}
+            {user.role === "ADMIN" && (
+              <Link className="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition hover:bg-white/10" to="/admin">
+                <Settings aria-hidden="true" size={16} />
+                {/* En móvil solo el icono (el texto lo sigue leyendo el lector de pantalla) */}
+                <span className="sr-only sm:not-sr-only">Administrar</span>
+              </Link>
+            )}
             {/* Avatar y nombre: llevan al perfil */}
             <Link aria-label="Mi perfil" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-white/10" to="/perfil">
               <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ocean text-xs font-bold text-primary-dark">

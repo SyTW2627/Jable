@@ -42,14 +42,17 @@ Los tests E2E con Selenium se ejecutan desde la raíz (`npm run test:e2e`), ver 
 
 ```
 src/
-├── App.tsx            bienvenida la primera vez; después, las rutas (/, /playas/:slug y /perfil/:section?)
+├── App.tsx            bienvenida la primera vez; después, las rutas (/, /playas/:slug, /perfil/:section? y /admin)
 ├── main.tsx           monta la app dentro de BrowserRouter
 ├── pages/             Mainpage, BeachPage (ficha), ProfilePage (perfil), Welcome (bienvenida), AuthPage (login)
+│                      y AdminPage (panel para añadir y editar playas, solo ADMIN)
 ├── components/        Header, BestOption, BeachRanking, MapView, WaveChart, BeachPhoto, FavoriteButton,
-│                      ReportDialog (ventana para reportar) y BeachReports ("Lo que cuenta la gente")…
+│                      ReportDialog (ventana para reportar), BeachReports ("Lo que cuenta la gente") y
+│                      LocationPicker (mapa del panel: un clic coloca la playa)…
 ├── store/             Zustand: beaches, session (usuario), preferences (navegador o cuenta), favorites y ranking
-├── api.ts             peticiones con sesión: preferencias, favoritas y reportes
+├── api.ts             peticiones con sesión: preferencias, favoritas, reportes y panel de administración
 ├── recommender.ts     puntuación de cada playa, con lo que restan los reportes vigentes (lógica pura, con tests)
+├── beachForm.ts       formulario de playa del panel: texto de cada campo ↔ datos de la API (lógica pura)
 ├── reports.ts         tipos de reporte: textos, iconos, duración y opciones de la ventana
 ├── plans.ts           planes ("Bañarme tranquilo"…) e imprescindibles → preferencias
 ├── forecast.ts        hora de Canarias, mejor franja del día y próximos días
@@ -68,6 +71,11 @@ tests/                 tests unitarios y de componentes (Vitest), como en el ser
   OpenStreetMap. Solo hace falta volver a ejecutarlo si se quiere cambiar el detalle de la silueta.
 - `public/photos/` guarda las fotos que no se pueden enlazar desde Wikimedia Commons
   (con licencia libre y su crédito en el JSON de playas del servidor).
+- Panel de administración (`/admin`): solo lo ven las cuentas `ADMIN` (enlace "Administrar" en la cabecera).
+  Lista de playas con buscador a la izquierda y formulario a la derecha para añadir una playa o editar una
+  existente (`/admin/playas/:slug`). La ubicación se pone con un clic en el mapa o escribiendo las coordenadas;
+  las características tienen tres opciones (sí, no, "no lo sabemos"). Al editar solo se envía lo que cambió.
+  La cuenta de administrador la crea el seed del servidor (`ADMIN_EMAIL`).
 
 ## Tests
 
