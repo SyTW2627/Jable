@@ -86,6 +86,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(uploads.dir, { recursive: true, force: true });
+  await rm(process.env.CLIENT_DIST!, { recursive: true, force: true });
   await new Promise<void>((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
   });
@@ -728,5 +729,35 @@ describe("photo uploads", () => {
     expect(tooBig.response.status).toBe(413);
     expect(tooBig.body.error).toMatch(/5 MB/);
     expect((await upload(jpeg, "image/jpeg", "USER")).response.status).toBe(403);
+  });
+});
+
+describe("compiled web (production)", () => {
+  const asBrowser = { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" };
+
+  it("serves the web's files", async () => {
+    const response = await fetch(`${baseUrl}/assets/app.js`);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("console.log('jable');");
+  });
+
+  it("returns index.html when the browser opens or reloads any page of the web", async () => {
+    for (const path of ["/", "/playas/el-duque", "/perfil/favoritas", "/admin", "/admin/playas/el-duque"]) {
+      const response = await fetch(`${baseUrl}${path}`, { headers: asBrowser });
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get("content-type")).toMatch(/text\/html/);
+      expect(await response.text()).toContain("<title>Jable</title>");
+    }
+  });
+
+  it("keeps answering the API with JSON to the app's requests", async () => {
+    mocks.prisma.beach.findMany.mockResolvedValue([]);
+
+    const beaches = await request("/beaches");
+    const admin = await request("/admin/beaches", { method: "POST" });
+
+    expect(beaches.response.status).toBe(200);
+    expect(beaches.body).toEqual([]);
+    expect(admin.response.status).toBe(401);
   });
 });

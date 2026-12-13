@@ -31,6 +31,30 @@ Copia `.env.example` como `.env`. El `.env` no se sube.
 | `JWT_SECRET` | Secreto para firmar los JWT. Obligatorio: sin él el servidor no arranca. Genera uno con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Administrador que crea `npx prisma db seed` (puede usar el panel `/admin`) |
 
+## Despliegue en local (versión de producción)
+
+En producción el mismo servidor entrega la API y la web compilada del cliente (`client/dist`):
+un solo origen (sin CORS) y recargar `/playas/x` o `/admin` no da 404, porque cualquier navegación
+del navegador (pide HTML) recibe `index.html` y React Router pinta la página. Las peticiones de datos
+(`fetch` pide `*/*`) siguen llegando a la API. Si `client/dist` no existe (desarrollo, tests), no cambia nada.
+
+1. Cliente, con la API en el mismo servidor: crea `client/.env.production.local` (no se sube) con
+   `VITE_API_URL=` (vacío, así las peticiones van a rutas relativas) y compila:
+   `cd client && npm run build`. La clave de CARTO la toma de `client/.env`.
+2. Base de datos: `docker compose up -d` desde la raíz.
+3. Servidor:
+   ```bash
+   cd server
+   npx prisma migrate deploy   # aplica las migraciones sin preguntar
+   npx prisma generate
+   npx prisma db seed          # solo si la BD está vacía
+   npm run build
+   npm start                   # node dist/index.js
+   ```
+4. Abrir `http://localhost:3000`. El cron refresca las condiciones al arrancar si tienen más de una hora.
+
+`CLIENT_DIST` permite usar otra carpeta para la web compilada (los tests usan una temporal).
+
 ## Estructura
 ```
 src/
