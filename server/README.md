@@ -29,7 +29,7 @@ Copia `.env.example` como `.env`. El `.env` no se sube.
 | `PORT` | Puerto del servidor (3000 si no se pone) |
 | `CLIENT_URL` | Origen del cliente permitido por CORS (`http://localhost:5173` si no se pone) |
 | `JWT_SECRET` | Secreto para firmar los JWT. Obligatorio: sin él el servidor no arranca. Genera uno con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Administrador que crea `npx prisma db seed` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Administrador que crea `npx prisma db seed` (puede usar el panel `/admin`) |
 
 ## Estructura
 ```
@@ -39,7 +39,9 @@ src/
 ├── db.ts               cliente de Prisma
 ├── session.ts          crear, leer y borrar la sesión (JWT en cookie)
 ├── middleware/auth.ts  requireAuth y requireRole
-├── routes/             beaches (y sus reportes), auth, preferences, favorites y reports
+├── routes/             beaches (y sus reportes), auth, preferences, favorites, reports y admin
+├── uploads.ts          fotos subidas desde el panel: tipo por los primeros bytes y guardado en uploads/
+├── beachInput.ts       validación de las playas del panel de administración (funciones puras)
 ├── reports.ts          reportes: duración de cada tipo, validación y lo que se publica (funciones puras)
 ├── conditions/         previsión de Open-Meteo: openMeteo.ts (pedir y convertir),
 │                       refresh.ts (guardar en la BD) y cron.ts (cada hora)
@@ -65,7 +67,7 @@ src/
 | --- | --- |
 | Invitado (sin sesión) | Ver las playas, el mapa y la recomendación con preferencias por defecto |
 | `USER` | Lo anterior, y guardar sus preferencias y favoritas, enviar reportes, borrar los suyos y marcar como útiles los de otros. Más adelante: valoraciones |
-| `ADMIN` | Lo anterior, y borrar cualquier reporte. Más adelante: editar playas |
+| `ADMIN` | Lo anterior, borrar cualquier reporte y añadir o editar playas en el panel `/admin` |
 
 ## API
 
@@ -200,6 +202,26 @@ la caducidad la calcula el servidor según el tipo, y las rutas solo devuelven l
 puede crear desde la API. El autor se publica abreviado ("Carla Rodríguez" → "Carla R.").
 Las penalizaciones las aplica el recomendador del cliente (`client/src/recommender.ts`): cada tipo cuenta
 una vez por playa (el reporte más reciente) y la puntuación nunca baja de 0.
+
+### Administración de playas
+
+Solo para administradores (`401` sin sesión, `403` si no es `ADMIN`). Las usa el panel `/admin` del cliente.
+
+| Método y ruta | Cuerpo | Respuesta |
+| --- | --- | --- |
+| `POST /admin/beaches` | Campos de `Beach`; obligatorios `name`, `municipality`, `latitude` y `longitude` | `201` con la playa. El `slug` sale del nombre (`"Playa de El Médano"` → `playa-de-el-medano`) y, si no se envía `osmId`, se guarda `manual/<slug>`. `400` con el motivo si un dato no es válido. `409` si ya hay una playa con ese nombre o ese `osmId` |
+| `PATCH /admin/beaches/:slug` | Solo los campos que cambian | `200` con la playa. El `slug` y el `osmId` no se pueden cambiar. `404` si no existe, `400` si un dato no es válido |
+| `POST /admin/photos` | La imagen tal cual (`Content-Type: image/jpeg`, `image/png` o `image/webp`), sin multipart | `201` con `{ url: "/uploads/<uuid>.jpg" }`, que se guarda después en `photoUrl`. El tipo se comprueba por los primeros bytes del archivo. `400` si no es una foto JPG, PNG o WebP; `413` si pasa de 5 MB |
+
+- Las fotos subidas se guardan en `server/uploads/` (fuera de git; otra carpeta con `UPLOADS_DIR`) y se sirven en
+  `GET /uploads/<nombre>`. En el despliegue esa carpeta tiene que conservarse entre versiones.
+- Las características admiten `null` ("no lo sabemos"); la isla, si no se envía, es `TENERIFE`.
+- Las coordenadas tienen que estar dentro de Canarias (latitud de 27,5 a 29,5 y longitud de −18,3 a −13,3).
+- Al crear una playa, o al cambiar sus coordenadas, se piden sus condiciones a Open-Meteo sin esperar la
+  respuesta. Si falla, las trae el cron de la hora siguiente.
+- Cuidado: `npx prisma db seed` vuelve a aplicar `prisma/data/beaches-tenerife.json` a las 40 playas del JSON,
+  así que pisa lo que se haya editado en el panel para esas playas (las añadidas desde el panel no se tocan).
+  Si un cambio debe quedarse, hay que llevarlo también al JSON.
 
 ### Otros
 

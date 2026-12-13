@@ -18,7 +18,7 @@ export const surfaceLabels: Record<Surface, string> = {
   MIXED: "Mixta",
 };
 
-const waterQualityLabels: Record<WaterQuality, string> = {
+export const waterQualityLabels: Record<WaterQuality, string> = {
   EXCELLENT: "Excelente",
   GOOD: "Buena",
   SUFFICIENT: "Suficiente",

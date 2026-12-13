@@ -3,8 +3,17 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { readdir, rm } from "node:fs/promises";
+
+// Las fotos subidas en los tests van a una carpeta temporal (antes de importar la app, que sirve /uploads)
+const uploads = vi.hoisted(() => {
+  const dir = `${process.env.TMPDIR ?? "/tmp"}/jable-test-uploads-${process.pid}`;
+  process.env.UPLOADS_DIR = dir;
+  return { dir };
+});
 
 const mocks = vi.hoisted(() => ({
+  refreshConditions: vi.fn(),
   prisma: {
     user: {
       findUnique: vi.fn(),
@@ -13,6 +22,9 @@ const mocks = vi.hoisted(() => ({
     beach: {
       findMany: vi.fn(),
       findUnique: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
     },
     conditions: {
       findMany: vi.fn(),
@@ -42,6 +54,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../src/db.js", () => ({ prisma: mocks.prisma }));
+// El panel de administración pide las condiciones de una playa nueva: en los tests no se llama a Open-Meteo
+vi.mock("../src/conditions/refresh.js", () => ({ refreshConditions: mocks.refreshConditions }));
 
 import { app } from "../src/app.js";
 
@@ -71,6 +85,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await rm(uploads.dir, { recursive: true, force: true });
   await new Promise<void>((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
   });
@@ -83,6 +98,7 @@ beforeEach(() => {
   mocks.prisma.beach.findMany.mockResolvedValue([]);
   mocks.prisma.beach.findUnique.mockResolvedValue(null);
   mocks.prisma.preferences.upsert.mockResolvedValue({ wantsSurf: false });
+  mocks.refreshConditions.mockResolvedValue({ beaches: 41, saved: 0, deleted: 0, errors: [] });
 });
 
 describe("health and beach routes", () => {
@@ -566,3 +582,151 @@ describe("report routes", () => {
   });
 });
 
+describe("admin routes", () => {
+  const as = (role: string) => ({ "Content-Type": "application/json", Cookie: authCookie(role) });
+  const newBeach = { name: "Playa de El Médano", municipality: "Granadilla de Abona", latitude: 28.044, longitude: -16.537 };
+
+  it("needs a session and the ADMIN role", async () => {
+    const anonymous = await request("/admin/beaches", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newBeach),
+    });
+    const user = await request("/admin/beaches", { method: "POST", headers: as("USER"), body: JSON.stringify(newBeach) });
+
+    expect(anonymous.response.status).toBe(401);
+    expect(user.response.status).toBe(403);
+    expect(mocks.prisma.beach.create).not.toHaveBeenCalled();
+  });
+
+  it("creates a beach with a slug from its name and asks for its conditions", async () => {
+    mocks.prisma.beach.findFirst.mockResolvedValue(null);
+    mocks.prisma.beach.create.mockImplementation(({ data }) => Promise.resolve({ id: 41, ...data }));
+
+    const { response, body } = await request("/admin/beaches", {
+      method: "POST", headers: as("ADMIN"), body: JSON.stringify({ ...newBeach, hasLifeguard: true, surface: null }),
+    });
+
+    expect(response.status).toBe(201);
+    expect(body).toEqual(expect.objectContaining({ slug: "playa-de-el-medano", osmId: "manual/playa-de-el-medano", island: "TENERIFE" }));
+    expect(mocks.prisma.beach.create).toHaveBeenCalledWith({
+      data: { ...newBeach, island: "TENERIFE", hasLifeguard: true, surface: null, slug: "playa-de-el-medano", osmId: "manual/playa-de-el-medano" },
+    });
+    expect(mocks.refreshConditions).toHaveBeenCalledOnce();
+  });
+
+  it("still creates the beach if Open-Meteo fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.prisma.beach.findFirst.mockResolvedValue(null);
+    mocks.prisma.beach.create.mockResolvedValue({ id: 41 });
+    mocks.refreshConditions.mockRejectedValue(new Error("Open-Meteo no respondió"));
+
+    const { response } = await request("/admin/beaches", { method: "POST", headers: as("ADMIN"), body: JSON.stringify(newBeach) });
+
+    expect(response.status).toBe(201);
+  });
+
+  it("rejects invalid data with the reason", async () => {
+    const { response, body } = await request("/admin/beaches", {
+      method: "POST", headers: as("ADMIN"), body: JSON.stringify({ ...newBeach, latitude: -16.5 }),
+    });
+
+    expect(response.status).toBe(400);
+    expect(body.error).toMatch(/latitud/);
+    expect(mocks.prisma.beach.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a name without letters or numbers", async () => {
+    const { response } = await request("/admin/beaches", {
+      method: "POST", headers: as("ADMIN"), body: JSON.stringify({ ...newBeach, name: "¡¡¡" }),
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it("returns 409 if the name or the OpenStreetMap id are already used", async () => {
+    mocks.prisma.beach.findFirst.mockResolvedValueOnce({ slug: "playa-de-el-medano" });
+    const sameName = await request("/admin/beaches", { method: "POST", headers: as("ADMIN"), body: JSON.stringify(newBeach) });
+
+    mocks.prisma.beach.findFirst.mockResolvedValueOnce({ slug: "el-medano" });
+    const sameOsm = await request("/admin/beaches", {
+      method: "POST", headers: as("ADMIN"), body: JSON.stringify({ ...newBeach, osmId: "way/123" }),
+    });
+
+    expect(sameName.response.status).toBe(409);
+    expect(sameName.body.error).toBe("Ya hay una playa con ese nombre");
+    expect(sameOsm.response.status).toBe(409);
+    expect(sameOsm.body.error).toMatch(/OpenStreetMap/);
+    expect(mocks.prisma.beach.findFirst).toHaveBeenLastCalledWith({
+      where: { OR: [{ slug: "playa-de-el-medano" }, { osmId: "way/123" }] }, select: { slug: true },
+    });
+  });
+
+  it("edits only the fields sent and keeps the slug", async () => {
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 5 });
+    mocks.prisma.beach.update.mockResolvedValue({ id: 5, slug: "el-duque", orientation: 230 });
+
+    const { response, body } = await request("/admin/beaches/el-duque", {
+      method: "PATCH", headers: as("ADMIN"), body: JSON.stringify({ orientation: 230, blueFlag: null }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual({ id: 5, slug: "el-duque", orientation: 230 });
+    expect(mocks.prisma.beach.update).toHaveBeenCalledWith({ where: { id: 5 }, data: { orientation: 230, blueFlag: null } });
+    expect(mocks.refreshConditions).not.toHaveBeenCalled();
+  });
+
+  it("asks for new conditions when a beach is moved", async () => {
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 5 });
+    mocks.prisma.beach.update.mockResolvedValue({ id: 5 });
+
+    await request("/admin/beaches/el-duque", { method: "PATCH", headers: as("ADMIN"), body: JSON.stringify({ latitude: 28.09 }) });
+
+    expect(mocks.refreshConditions).toHaveBeenCalledOnce();
+  });
+
+  it("returns 404 and 400 when editing a missing beach or with invalid data", async () => {
+    const missing = await request("/admin/beaches/no-existe", { method: "PATCH", headers: as("ADMIN"), body: JSON.stringify({ orientation: 90 }) });
+
+    mocks.prisma.beach.findUnique.mockResolvedValue({ id: 5 });
+    const invalid = await request("/admin/beaches/el-duque", { method: "PATCH", headers: as("ADMIN"), body: JSON.stringify({ slug: "otro" }) });
+
+    expect(missing.response.status).toBe(404);
+    expect(invalid.response.status).toBe(400);
+    expect(mocks.prisma.beach.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("photo uploads", () => {
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100)]);
+  const upload = (body: Buffer, type: string, role = "ADMIN") =>
+    request("/admin/photos", { method: "POST", headers: { "Content-Type": type, Cookie: authCookie(role) }, body: new Uint8Array(body) });
+
+  it("saves a photo with a random name and serves it", async () => {
+    const { response, body } = await upload(jpeg, "image/jpeg");
+
+    expect(response.status).toBe(201);
+    expect(body.url).toMatch(/^\/uploads\/[0-9a-f-]{36}\.jpg$/);
+    expect(await readdir(uploads.dir)).toContain(body.url.split("/")[2]);
+
+    const served = await fetch(`${baseUrl}${body.url}`);
+    expect(served.status).toBe(200);
+    expect(Buffer.from(await served.arrayBuffer()).equals(jpeg)).toBe(true);
+  });
+
+  it("decides the type by the file's bytes, not by what the browser says", async () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    const webp = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBP")]);
+
+    expect((await upload(png, "image/jpeg")).body.url).toMatch(/\.png$/);
+    expect((await upload(webp, "image/webp")).body.url).toMatch(/\.webp$/);
+    expect((await upload(Buffer.from("<script>alert(1)</script>"), "image/png")).response.status).toBe(400);
+    expect((await upload(jpeg, "text/plain")).response.status).toBe(400);
+  });
+
+  it("rejects photos over 5 MB and users who are not administrators", async () => {
+    const big = Buffer.concat([jpeg, Buffer.alloc(5 * 1024 * 1024)]);
+    const tooBig = await upload(big, "image/jpeg");
+
+    expect(tooBig.response.status).toBe(413);
+    expect(tooBig.body.error).toMatch(/5 MB/);
+    expect((await upload(jpeg, "image/jpeg", "USER")).response.status).toBe(403);
+  });
+});
